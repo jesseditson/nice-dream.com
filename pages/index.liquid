@@ -79,7 +79,7 @@
     <li class="event glass reveal" data-ends="{{ event_ends | date: '%Y-%m-%dT%H:%M' }}">
       {% if event.image != blank %}<div class="event__image">{% include 'photo', image: event.image, alt: event.image_alt, loading: 'lazy' %}</div>{% endif %}
       <div class="event__body">
-        <p class="eyebrow"><time datetime="{{ event.starts | date: '%Y-%m-%dT%H:%M' }}">{{ event.starts | date: '%A, %B %-d · %-I:%M%P' }}</time></p>
+        <p class="eyebrow">{% if event.postponed_from != blank %}<s class="event__was">{{ event.postponed_from | date: '%A, %B %-d · %-I:%M%P' }}</s> {% endif %}<time datetime="{{ event.starts | date: '%Y-%m-%dT%H:%M' }}">{{ event.starts | date: '%A, %B %-d · %-I:%M%P' }}</time></p>
         <h3 class="event__title">{{ event.title }}</h3>
         <div class="markdown">{{ event.summary }}</div>
         {% if event.rsvp_url != blank %}<a class="button" href="{{ event.rsvp_url }}">{% if event.rsvp_label != blank %}{{ event.rsvp_label }}{% else %}RSVP{% endif %}</a>{% endif %}

@@ -314,6 +314,12 @@
   line-height: 1.25;
 }
 
+.event__was {
+  margin-right: 0.35em;
+  opacity: 0.6;
+  text-decoration-thickness: 0.08em;
+}
+
 /* ── What we make ────────────────────────────────────────────────────────── */
 
 .offering {
