@@ -274,6 +274,8 @@ export interface EventObject {
   title: string | null;
   /** "2026-12-05 18:00:00", in Yucca Valley time. Online tickets close once it starts. */
   starts: string | null;
+  /** the original date when an event has been postponed; the home page and the event's page show it struck through before starts */
+  postponed_from: string | null;
   ends: string | null;
   summary: string | null;
   image: ArchivalFile | null;
@@ -309,6 +311,98 @@ export interface EventTicketObject {
   variant_id: string | null;
 }
 
+/**
+ * Film Studies: one film a month. Nothing renders these while no screening is scheduled; tickets to a
+ * screening are sold from its event (see [event.ticket]).
+ */
+export interface FilmObject {
+  /** `<object name>/<file name>` this object was read from. */
+  path: string;
+  /** The object's `order`, or null when it is unordered. */
+  order: number | null;
+  title: string | null;
+  /** other titles it goes by, e.g. "Footprints · Le Orme" */
+  also_known_as: string | null;
+  /** "2026-12-01 18:00:00", in Yucca Valley time */
+  starts: string | null;
+  /** the original date when a screening has been postponed; the home page shows it struck through */
+  postponed_from: string | null;
+  poster: ArchivalFile | null;
+  poster_alt: string | null;
+  synopsis: string | null;
+  programmer_note: string | null;
+  /** a YouTube link; when set, it shows instead of the uploaded trailer */
+  trailer_youtube: string | null;
+  trailer: ArchivalFile | null;
+  /** the frame shown before the trailer plays, and the picture link previews use */
+  trailer_still: ArchivalFile | null;
+  /** the facts under the poster, in order, e.g. Director / Luigi Bazzoni */
+  info: FilmInfoObject[];
+  /** this month's suggested readings; url and note are optional */
+  reading: FilmReadingObject[];
+  /** stills from the film, shown full screen behind its page in this order */
+  scene: FilmSceneObject[];
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/** the facts under the poster, in order, e.g. Director / Luigi Bazzoni */
+export interface FilmInfoObject {
+  label: string | null;
+  value: string | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/** this month's suggested readings; url and note are optional */
+export interface FilmReadingObject {
+  title: string | null;
+  author: string | null;
+  url: string | null;
+  note: string | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/** stills from the film, shown full screen behind its page in this order */
+export interface FilmSceneObject {
+  image: ArchivalFile | null;
+}
+
+export interface FilmStudiesObject {
+  /** `<object name>/<file name>` this object was read from. */
+  path: string;
+  /** The object's `order`, or null when it is unordered. */
+  order: number | null;
+  /**
+   * What every Film Studies screening shares.
+   * the About Film Studies text
+   */
+  about: string | null;
+  /** the About Your Host text */
+  about_host: string | null;
+  /** the most of each ticket one order can take */
+  max_per_ticket: number | null;
+  /** how many guests each screening takes online: every ticket is one guest; blank or 0 for no limit */
+  max_guests: number | null;
+  donation_title: string | null;
+  donation_description: string | null;
+  /**
+   * what a screening's tickets cost; variant_id is the item variation each sells as in the site's connected
+   * payment account. Copy these onto a screening's event to sell them.
+   */
+  ticket: FilmStudiesTicketObject[];
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * what a screening's tickets cost; variant_id is the item variation each sells as in the site's connected
+ * payment account. Copy these onto a screening's event to sell them.
+ */
+export interface FilmStudiesTicketObject {
+  name: string | null;
+  description: string | null;
+  price: number | null;
+  variant_id: string | null;
+}
+
 /** Every object in the site, keyed by name. */
 export interface ArchivalObjects {
   about: AboutObject;
@@ -331,6 +425,12 @@ export interface ArchivalObjects {
    * The file name is the event's page, so objects/event/film-studies.toml is /event/film-studies.
    */
   event: EventObject[];
+  /**
+   * Film Studies: one film a month. Nothing renders these while no screening is scheduled; tickets to a
+   * screening are sold from its event (see [event.ticket]).
+   */
+  film: FilmObject[];
+  film_studies: FilmStudiesObject;
 }
 
 declare module "@archival/carrier" {

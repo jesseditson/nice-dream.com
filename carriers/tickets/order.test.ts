@@ -20,6 +20,7 @@ const event = (path: string, starts: string): EventObject => ({
   order: null,
   title: "Film Studies",
   starts,
+  postponed_from: null,
   ends: null,
   summary: null,
   image: null,
