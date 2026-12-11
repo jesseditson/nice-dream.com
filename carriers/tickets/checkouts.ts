@@ -1,8 +1,8 @@
 /**
- * Film Studies checkouts, kept in the site's database: what a screening's
- * guests are counted from, and the record of who bought what. A checkout's
- * status is archival's (`open`, `paid`, `expired`, `canceled`), asked again
- * while it is still open.
+ * Ticket checkouts, kept in the site's database: what an event's guests are
+ * counted from, and the record of who bought what. A checkout's status is
+ * archival's (`open`, `paid`, `expired`, `canceled`): set when archival says
+ * it was paid, and asked again while it is still open.
  */
 import type { CarrierPayments, CarrierSql } from "@archival/carrier";
 import { HOLD_MINUTES, type HeldCheckout } from "./order.ts";
@@ -12,9 +12,9 @@ export const RECHECK_MINUTES = 5;
 
 const SCHEMA: [string][] = [
   [
-    `CREATE TABLE IF NOT EXISTS film_checkouts (
+    `CREATE TABLE IF NOT EXISTS ticket_checkouts (
       id TEXT PRIMARY KEY,
-      film TEXT NOT NULL,
+      event TEXT NOT NULL,
       guests INTEGER NOT NULL,
       summary TEXT NOT NULL,
       name TEXT NOT NULL,
@@ -25,7 +25,7 @@ const SCHEMA: [string][] = [
       checked_at INTEGER NOT NULL
     )`,
   ],
-  ["CREATE INDEX IF NOT EXISTS film_checkouts_film ON film_checkouts (film)"],
+  ["CREATE INDEX IF NOT EXISTS ticket_checkouts_event ON ticket_checkouts (event)"],
 ];
 
 const ready = new WeakMap<CarrierSql, Promise<unknown>>();
@@ -44,8 +44,8 @@ const ensureTable = (sql: CarrierSql): Promise<unknown> => {
 
 export type NewCheckout = {
   id: string;
-  /** The film object's path, e.g. "film/footprints". */
-  film: string;
+  /** The event object's path, e.g. "event/film-studies". */
+  event: string;
   guests: number;
   summary: string;
   name: string;
@@ -56,10 +56,10 @@ export type NewCheckout = {
 export const recordCheckout = async (sql: CarrierSql, checkout: NewCheckout, now: number = Date.now()) => {
   await ensureTable(sql);
   await sql.exec(
-    `INSERT INTO film_checkouts (id, film, guests, summary, name, email, phone, status, created_at, checked_at)
+    `INSERT INTO ticket_checkouts (id, event, guests, summary, name, email, phone, status, created_at, checked_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?, ?) ON CONFLICT (id) DO NOTHING`,
     checkout.id,
-    checkout.film,
+    checkout.event,
     checkout.guests,
     checkout.summary,
     checkout.name,
@@ -68,6 +68,12 @@ export const recordCheckout = async (sql: CarrierSql, checkout: NewCheckout, now
     now,
     now,
   );
+};
+
+/** Marks a checkout this carrier recorded as paid; one it never recorded changes nothing. */
+export const markPaid = async (sql: CarrierSql, id: string, now: number = Date.now()) => {
+  await ensureTable(sql);
+  await sql.exec("UPDATE ticket_checkouts SET status = 'paid', checked_at = ? WHERE id = ?", now, id);
 };
 
 type Row = { id: string; status: string; guests: number; created_at: number; checked_at: number };
@@ -79,20 +85,20 @@ export const needsRecheck = (row: Row, now: number): boolean =>
   now - row.checked_at >= RECHECK_MINUTES * 60_000;
 
 /**
- * Every checkout started for `film`, with the open ones past their hold asked
+ * Every checkout started for `event`, with the open ones past their hold asked
  * about again. Rejects when the database can't be read; a checkout archival
  * can't answer for keeps the status it had.
  */
-export const filmCheckouts = async (
+export const eventCheckouts = async (
   sql: CarrierSql,
   payments: CarrierPayments,
-  film: string,
+  event: string,
   now: number = Date.now(),
 ): Promise<HeldCheckout[]> => {
   await ensureTable(sql);
   const rows = await sql.exec<Row>(
-    "SELECT id, status, guests, created_at, checked_at FROM film_checkouts WHERE film = ?",
-    film,
+    "SELECT id, status, guests, created_at, checked_at FROM ticket_checkouts WHERE event = ?",
+    event,
   );
   const stale = rows.filter((row) => needsRecheck(row, now));
   if (stale.length) {
@@ -101,7 +107,7 @@ export const filmCheckouts = async (
         payments.checkout.get(row.id).then(
           (checkout) => checkout.status,
           (error) => {
-            console.error(`Could not look up Film Studies checkout ${row.id}:`, error);
+            console.error(`Could not look up ticket checkout ${row.id}:`, error);
             return row.status;
           },
         ),
@@ -114,13 +120,13 @@ export const filmCheckouts = async (
     await sql
       .transaction(
         stale.map((row) => [
-          "UPDATE film_checkouts SET status = ?, checked_at = ? WHERE id = ?",
+          "UPDATE ticket_checkouts SET status = ?, checked_at = ? WHERE id = ?",
           row.status,
           row.checked_at,
           row.id,
         ]),
       )
-      .catch((error) => console.error("Could not save Film Studies checkout statuses:", error));
+      .catch((error) => console.error("Could not save ticket checkout statuses:", error));
   }
   return rows.map((row) => ({ status: row.status, guests: row.guests, createdAt: row.created_at }));
 };

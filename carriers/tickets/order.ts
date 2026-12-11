@@ -1,9 +1,9 @@
 /**
- * What a Film Studies order can hold, read from the film_studies object, and the
+ * What an event's ticket order can hold, read from the event object, and the
  * pure rules the carrier decides an order with.
  */
 import type { CarrierCheckoutItem } from "@archival/carrier";
-import type { FilmObject, FilmStudiesObject } from "./archival-objects.d.ts";
+import type { EventObject } from "./archival-objects.d.ts";
 
 export const TIMEZONE = "America/Los_Angeles";
 
@@ -13,41 +13,33 @@ export type Ticket = { name: string; price: number; variantId: string; available
 export type Menu = {
   tickets: Ticket[];
   maxPerTicket: number;
-  /** Null when a screening takes any number of guests. */
+  /** Null when the event takes any number of guests. */
   maxGuests: number | null;
 };
 
-/** How many of each ticket, by its position in film_studies.ticket, and the donation in cents. */
-export type Selection = { tickets: number[]; donationCents: number };
+/** How many of each ticket, by its position in event.ticket. */
+export type Selection = { tickets: number[] };
 
 const text = (value: unknown): string =>
   typeof value === "string" ? value.trim() : typeof value === "number" ? String(value) : "";
 
-export const readMenu = (studies: FilmStudiesObject): Menu => ({
-  tickets: (studies.ticket ?? []).map((ticket) => {
+export const readMenu = (event: EventObject): Menu => ({
+  tickets: (event.ticket ?? []).map((ticket) => {
     const name = text(ticket.name);
     const price = ticket.price != null && Number.isFinite(ticket.price) && ticket.price > 0 ? ticket.price : 0;
     return { name, price, variantId: text(ticket.variant_id), available: name !== "" && price > 0 };
   }),
   maxPerTicket:
-    studies.max_per_ticket != null && studies.max_per_ticket >= 1 ? Math.floor(studies.max_per_ticket) : 10,
-  maxGuests: studies.max_guests != null && studies.max_guests >= 1 ? Math.floor(studies.max_guests) : null,
+    event.max_per_ticket != null && event.max_per_ticket >= 1 ? Math.floor(event.max_per_ticket) : 10,
+  maxGuests: event.max_guests != null && event.max_guests >= 1 ? Math.floor(event.max_guests) : null,
 });
 
-/** `"film/footprints"` or `"footprints"` → that film. */
-export const findFilm = (films: FilmObject[], slug: string): FilmObject | null => {
-  const name = slug.trim().replace(/^\/?film\//, "");
+/** `"event/film-studies"` or `"film-studies"` → that event. */
+export const findEvent = (events: EventObject[], slug: string): EventObject | null => {
+  const name = slug.trim().replace(/^\/?event\//, "");
   if (!name || name.includes("/")) return null;
-  return films.find((film) => film.path === `film/${name}`) ?? null;
+  return events.find((event) => event.path === `event/${name}`) ?? null;
 };
-
-/** The film that screens latest, which /film-studies shows. */
-export const latestFilm = (films: FilmObject[]): FilmObject | null =>
-  films.reduce<FilmObject | null>((latest, film) => {
-    const at = localStamp(film.starts);
-    if (!at) return latest;
-    return !latest || at > (localStamp(latest.starts) ?? "") ? film : latest;
-  }, null);
 
 /** A `date` field, however archival wrote it, as `"YYYY-MM-DD HH:MM"` restaurant time. */
 export const localStamp = (value: string | null | undefined): string | null => {
@@ -81,18 +73,10 @@ export const localInstant = (stamp: string, timezone: string = TIMEZONE): Date =
   return new Date(wall - offsetMinutes(timezone, new Date(guess)) * 60_000);
 };
 
-/** Whether online tickets are still sold for a film: until it starts. */
-export const isOnSale = (film: FilmObject, now: Date = new Date()): boolean => {
-  const stamp = localStamp(film.starts);
+/** Whether online tickets are still sold for an event: until it starts. */
+export const isOnSale = (event: EventObject, now: Date = new Date()): boolean => {
+  const stamp = localStamp(event.starts);
   return stamp != null && now < localInstant(stamp);
-};
-
-/** `"$12.50"` or `12.5` → 1250; anything that isn't a sensible amount → null. */
-export const parseDollars = (value: unknown): number | null => {
-  const raw = text(value).replace(/[$,\s]/g, "");
-  if (!raw) return 0;
-  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
-  return Math.round(Number(raw) * 100);
 };
 
 export const parseSelection = (fields: Record<string, unknown>, menu: Menu): Selection | { error: string } => {
@@ -110,13 +94,8 @@ export const parseSelection = (fields: Record<string, unknown>, menu: Menu): Sel
     }
     tickets[index] = count;
   }
-  const donationCents = parseDollars(fields.donation);
-  if (donationCents == null) return { error: "Enter the tip in dollars, like 20." };
-  if (donationCents > 0 && donationCents < 100) return { error: "Tips start at $1." };
-  if (!tickets.some((count) => count > 0) && !donationCents) {
-    return { error: "Pick a ticket or add a tip." };
-  }
-  return { tickets, donationCents };
+  if (!tickets.some((count) => count > 0)) return { error: "Pick at least one ticket." };
+  return { tickets };
 };
 
 export const ticketCount = (selection: Selection): number => selection.tickets.reduce((sum, count) => sum + count, 0);
@@ -139,20 +118,18 @@ export const spotsLeft = (menu: Menu, taken: number): number | null =>
 
 export const spotsRefusal = (left: number): string =>
   left === 0
-    ? "We're sold out for this screening! You can still add a tip."
+    ? "We're sold out for this event!"
     : `Only ${left} ticket${left === 1 ? "" : "s"} left.`;
 
 const cents = (dollars: number): number => Math.round(dollars * 100);
-
-export const DONATION_NAME = "Tip Your Professor";
 
 /** How long a checkout line's note can be. */
 const NOTE_LENGTH = 500;
 
 /**
  * The checkout's lines: variants where set, lines at the page's price
- * otherwise, and the donation. `note` rides on the first line, where the
- * provider shows it on the order.
+ * otherwise. `note` rides on the first line, where the provider shows it on
+ * the order.
  */
 export const checkoutItems = (menu: Menu, selection: Selection, note = ""): CarrierCheckoutItem[] => {
   const items: CarrierCheckoutItem[] = [];
@@ -165,24 +142,18 @@ export const checkoutItems = (menu: Menu, selection: Selection, note = ""): Carr
         : { name: ticket.name, amount: cents(ticket.price), quantity },
     );
   });
-  if (selection.donationCents) items.push({ name: DONATION_NAME, amount: selection.donationCents, quantity: 1 });
   if (note && items.length) items[0] = { ...items[0], note: note.slice(0, NOTE_LENGTH) };
   return items;
 };
 
-export const money = (amountCents: number): string =>
-  amountCents % 100 ? `$${(amountCents / 100).toFixed(2)}` : `$${amountCents / 100}`;
-
-/** e.g. "2 Admissions, a $20 tip". */
-export const describeSelection = (menu: Menu, selection: Selection): string => {
-  const parts = menu.tickets.flatMap((ticket, index) => {
-    const quantity = selection.tickets[index] ?? 0;
-    if (!quantity) return [];
-    return [`${quantity} ${ticket.name}${quantity === 1 ? "" : "s"}`];
-  });
-  if (selection.donationCents) parts.push(`a ${money(selection.donationCents)} tip`);
-  return parts.join(", ");
-};
+/** e.g. "2 Admissions, 1 Student". */
+export const describeSelection = (menu: Menu, selection: Selection): string =>
+  menu.tickets
+    .flatMap((ticket, index) => {
+      const quantity = selection.tickets[index] ?? 0;
+      return quantity ? [`${quantity} ${ticket.name}${quantity === 1 ? "" : "s"}`] : [];
+    })
+    .join(", ");
 
 export const e164 = (value: string): string | null => {
   const trimmed = value.trim();

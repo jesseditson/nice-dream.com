@@ -144,36 +144,6 @@ days = "string"
 opens = "string"
 closes = "string"
 
-[pie_preorder]
-# Pie pre-orders — carriers/pies and pages/pie-preorder.liquid both read these.
-title = "string"
-blurb = "markdown"
-blurb_note = "markdown"
-# orders are taken until this local time, as "YYYY-MM-DD HH:MM" (24h)
-orders_close = "string"
-# minutes between pickup times
-slot_minutes = "number"
-# the most pies one order can take
-max_per_order = "number"
-# an extra each pie can carry, charged as its own line at add_on_price; blank add_on_name hides it
-add_on_name = "string"
-add_on_price = "number"
-# the id from the orders spreadsheet's URL; shared with dinner.google_service_account as an Editor
-orders_sheet_id = "string"
-
-# price is what the page shows; checkout charges the price of variant_id, an item variation in the site's connected payment account
-[pie_preorder.pies]
-name = "string"
-description = "string"
-price = "number"
-variant_id = "string"
-
-# first/last are the first and last pickup times as 24h HH:MM
-[pie_preorder.pickup_windows]
-date = "string"
-first = "string"
-last = "string"
-
 # The home page's opening: the line above the hours, and the photos beside them. One photo shows
 # large; more than one shows as a stack, like a section's gallery.
 [home]
@@ -202,73 +172,31 @@ image = "image"
 alt = "string"
 
 # Events. The home page lists the ones that haven't ended yet, and hides the section when there are none.
+# The file name is the event's page, so objects/event/film-studies.toml is /event/film-studies.
 [event]
+template = "event"
 title = "string"
-# "2026-12-05 18:00:00", in Yucca Valley time
+# "2026-12-05 18:00:00", in Yucca Valley time. Online tickets close once it starts.
 starts = "date"
-# the original date when an event has been postponed; the home page shows it struck through before starts
+# the original date when an event has been postponed; the home page and the event's page show it struck through before starts
 postponed_from = "date"
 ends = "date"
 summary = "markdown"
 image = "image"
 image_alt = "string"
-# where guests RSVP; the button is hidden while this is blank
+# where guests RSVP instead of buying tickets here; the button is hidden while this is blank
 rsvp_url = "string"
 rsvp_label = "string"
-
-# Film Studies: one film a month. The file name is the film's archive page, so objects/film/footprints.toml
-# is /film/footprints. /film-studies shows whichever film screens latest, and lists the rest as past films.
-[film]
-template = "film"
-title = "string"
-# other titles it goes by, e.g. "Footprints · Le Orme"
-also_known_as = "string"
-# "2026-12-01 18:00:00", in Yucca Valley time. Online tickets close once it starts.
-starts = "date"
-# the original date when a screening has been postponed; the home page shows it struck through
-postponed_from = "date"
-poster = "image"
-poster_alt = "string"
-synopsis = "markdown"
-programmer_note = "markdown"
-# a YouTube link; when set, it shows instead of the uploaded trailer
-trailer_youtube = "string"
-trailer = "video"
-# the frame shown before the trailer plays, and the picture link previews use
-trailer_still = "image"
-
-# the facts under the poster, in order, e.g. Director / Luigi Bazzoni
-[film.info]
-label = "string"
-value = "string"
-
-# this month's suggested readings; url and note are optional
-[film.reading]
-title = "string"
-author = "string"
-url = "string"
-note = "string"
-
-# stills from the film, shown full screen behind its page in this order
-[film.scene]
-image = "image"
-
-[film_studies]
-# Film Studies tickets — carriers/film-studies and pages/film-studies.liquid both read these.
-# the About Film Studies dropdown, on every film's page
-about = "markdown"
-# the About Your Host dropdown, under About Film Studies; blank hides it
-about_host = "markdown"
+# Tickets — carriers/tickets and pages/event.liquid both read these.
 # the most of each ticket one order can take
 max_per_ticket = "number"
-# how many guests each screening takes online: every ticket is one guest; blank or 0 for no limit
+# how many guests the event takes online: every ticket is one guest; blank or 0 for no limit
 max_guests = "number"
-donation_title = "string"
-donation_description = "string"
 
-# price is what the page shows. With variant_id set, checkout charges the price of that item variation in the
-# site's connected payment account, so keep the two in step; blank charges a plain line at price.
-[film_studies.ticket]
+# An event with a ticket sells them on its page. price is what the page shows. With variant_id set, checkout
+# charges the price of that item variation in the site's connected payment account, so keep the two in step;
+# blank charges a plain line at price.
+[event.ticket]
 name = "string"
 description = "string"
 price = "number"

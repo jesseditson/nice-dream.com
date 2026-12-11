@@ -1,54 +1,40 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { FilmObject, FilmStudiesObject } from "./archival-objects.d.ts";
+import type { EventObject } from "./archival-objects.d.ts";
 import {
   checkoutItems,
   describeSelection,
-  findFilm,
+  findEvent,
   guestsHeld,
   isOnSale,
-  latestFilm,
   localInstant,
   localStamp,
-  parseDollars,
   parseSelection,
   readMenu,
   spotsLeft,
   spotsRefusal,
 } from "./order.ts";
 
-const studies: FilmStudiesObject = {
-  path: "film_studies.toml",
+const event = (path: string, starts: string): EventObject => ({
+  path,
   order: null,
-  about: null,
-  about_host: null,
+  title: "Film Studies",
+  starts,
+  ends: null,
+  summary: null,
+  image: null,
+  image_alt: null,
+  rsvp_url: null,
+  rsvp_label: null,
   max_per_ticket: 4,
   max_guests: 50,
-  donation_title: null,
-  donation_description: null,
   ticket: [
     { name: "Admission", description: null, price: 15, variant_id: "" },
     { name: "Unpriced", description: null, price: null, variant_id: "" },
   ],
-};
-
-const film = (path: string, starts: string): FilmObject => ({
-  path,
-  order: null,
-  title: "Footprints on the Moon",
-  also_known_as: null,
-  starts,
-  poster: null,
-  poster_alt: null,
-  synopsis: null,
-  programmer_note: null,
-  trailer_youtube: null,
-  trailer: null,
-  trailer_still: null,
-  info: [],
-  reading: [],
-  scene: [],
 });
+
+const studies = event("event/film-studies", "2026-12-01 18:00:00");
 
 test("readMenu keeps every ticket's position, and only sells priced ones", () => {
   const menu = readMenu(studies);
@@ -74,60 +60,39 @@ test("localInstant is Yucca Valley wall time", () => {
   assert.equal(localInstant("2026-07-01 18:00").toISOString(), "2026-07-02T01:00:00.000Z");
 });
 
-test("tickets are on sale until the screening starts", () => {
-  const screening = film("film/footprints", "2026-12-01 18:00:00");
+test("tickets are on sale until the event starts", () => {
+  const screening = studies;
   assert.equal(isOnSale(screening, new Date("2026-12-02T01:59:00Z")), true);
   assert.equal(isOnSale(screening, new Date("2026-12-02T02:00:00Z")), false);
 });
 
-test("findFilm and latestFilm", () => {
-  const films = [film("film/footprints", "2026-12-01 18:00:00"), film("film/older", "2026-11-03 18:00:00")];
-  assert.equal(findFilm(films, "footprints")?.path, "film/footprints");
-  assert.equal(findFilm(films, "film/older")?.path, "film/older");
-  assert.equal(findFilm(films, "../dinner"), null);
-  assert.equal(latestFilm(films)?.path, "film/footprints");
-});
-
-test("parseDollars", () => {
-  assert.equal(parseDollars("20"), 2000);
-  assert.equal(parseDollars("$12.5"), 1250);
-  assert.equal(parseDollars(""), 0);
-  assert.equal(parseDollars("-5"), null);
-  assert.equal(parseDollars("1e3"), null);
+test("findEvent", () => {
+  const events = [studies, event("event/supper", "2026-11-03 18:00:00")];
+  assert.equal(findEvent(events, "film-studies")?.path, "event/film-studies");
+  assert.equal(findEvent(events, "event/supper")?.path, "event/supper");
+  assert.equal(findEvent(events, "../dinner"), null);
 });
 
 test("parseSelection", () => {
   const menu = readMenu(studies);
-  assert.deepEqual(parseSelection({ tickets: { 0: 2 }, donation: "10" }, menu), {
-    tickets: [2, 0],
-    donationCents: 1000,
-  });
-  assert.deepEqual(parseSelection({ donation: "5" }, menu), { tickets: [0, 0], donationCents: 500 });
-  assert.ok("error" in parseSelection({ tickets: {}, donation: "" }, menu));
+  assert.deepEqual(parseSelection({ tickets: { 0: 2 } }, menu), { tickets: [2, 0] });
+  assert.ok("error" in parseSelection({ tickets: {} }, menu));
+  assert.ok("error" in parseSelection({}, menu));
   assert.ok("error" in parseSelection({ tickets: { 0: 5 } }, menu));
   assert.ok("error" in parseSelection({ tickets: { 0: 1.5 } }, menu));
   assert.ok("error" in parseSelection({ tickets: { 7: 1 } }, menu));
   assert.ok("error" in parseSelection({ tickets: { 1: 1 } }, menu));
-  assert.ok("error" in parseSelection({ donation: "0.50" }, menu));
 });
 
 test("checkoutItems sell variants where set, and price the rest here", () => {
   const menu = readMenu(studies);
-  const selection = { tickets: [2, 0], donationCents: 2000 };
-  assert.deepEqual(checkoutItems(menu, selection), [
-    { name: "Admission", amount: 1500, quantity: 2 },
-    { name: "Tip Your Professor", amount: 2000, quantity: 1 },
-  ]);
-  assert.deepEqual(checkoutItems(menu, { tickets: [0, 0], donationCents: 500 }), [
-    { name: "Tip Your Professor", amount: 500, quantity: 1 },
-  ]);
+  const selection = { tickets: [2, 0] };
+  assert.deepEqual(checkoutItems(menu, selection), [{ name: "Admission", amount: 1500, quantity: 2 }]);
   const sold = readMenu({ ...studies, ticket: [{ ...studies.ticket[0], variant_id: "VAR" }] });
-  assert.deepEqual(checkoutItems(sold, { tickets: [2], donationCents: 0 }), [{ variant: "VAR", quantity: 2 }]);
-  assert.deepEqual(checkoutItems(sold, { tickets: [2], donationCents: 500 }, "Footprints · Ada").map((item) => item.note), [
-    "Footprints · Ada",
-    undefined,
+  assert.deepEqual(checkoutItems(sold, { tickets: [2] }, "Film Studies · Ada"), [
+    { variant: "VAR", quantity: 2, note: "Film Studies · Ada" },
   ]);
-  assert.equal(describeSelection(menu, selection), "2 Admissions, a $20 tip");
+  assert.equal(describeSelection(menu, selection), "2 Admissions");
 });
 
 test("guestsHeld counts paid checkouts and fresh open ones", () => {

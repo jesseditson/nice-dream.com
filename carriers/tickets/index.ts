@@ -1,31 +1,36 @@
 /**
- * Film Studies tickets — https://<site>/carriers/film-studies
+ * Event tickets — https://<site>/carriers/tickets
  *
- *   GET ?film=   whether the film is on sale, and how many guests it can
+ *   GET ?event=  whether the event is on sale, and how many guests it can
  *                still take (`spots_left`, null without a limit)
- *   POST (JSON)  { film: "footprints", tickets: { <ticket index>: quantity },
- *                  donation, name, email, phone } — starts a checkout in the
- *                site's connected payment account and answers with its URL
+ *   POST (JSON)  { event: "film-studies", tickets: { <ticket index>: quantity },
+ *                  name, email, phone } — starts a checkout in the site's
+ *                connected payment account and answers with its URL
  *
- * The tickets live on the film_studies object. Each checkout is kept in the
- * site's database with the guest's details, and each ticket is one guest:
- * paid checkouts, and ones started in the last HOLD_MINUTES, are counted
- * against film_studies.max_guests before a checkout starts.
+ * The tickets live on the event object. Each checkout is kept in the site's
+ * database with the guest's details, and each ticket is one guest: paid
+ * checkouts, and ones started in the last HOLD_MINUTES, are counted against
+ * event.max_guests before a checkout starts.
  *
  * Anything the guest can fix comes back as `{ ok: false, error }` with a 200 so
  * the form can show it.
  */
-import type { Carrier, CarrierJsonValue, CarrierOutOfStockError, CarrierSite } from "@archival/carrier";
-import { filmCheckouts, recordCheckout } from "./checkouts.ts";
+import type {
+  Carrier,
+  CarrierCheckoutPaid,
+  CarrierJsonValue,
+  CarrierOutOfStockError,
+  CarrierSite,
+} from "@archival/carrier";
+import { eventCheckouts, markPaid, recordCheckout } from "./checkouts.ts";
 import {
   type Menu,
   checkoutItems,
   describeSelection,
   e164,
-  findFilm,
+  findEvent,
   guestsHeld,
   isOnSale,
-  latestFilm,
   localStamp,
   parseSelection,
   readMenu,
@@ -44,10 +49,10 @@ type Reply = { [key: string]: CarrierJsonValue };
 
 const refuse = (error: string): Reply => ({ ok: false, error });
 
-/** Spots the screening has left, null without a limit; throws when the database can't be read. */
-const remainingSpots = async (site: CarrierSite, menu: Menu, film: string): Promise<number | null> => {
+/** Spots the event has left, null without a limit; throws when the database can't be read. */
+const remainingSpots = async (site: CarrierSite, menu: Menu, event: string): Promise<number | null> => {
   if (menu.maxGuests == null) return null;
-  return spotsLeft(menu, guestsHeld(await filmCheckouts(site.sql, site.payments, film)));
+  return spotsLeft(menu, guestsHeld(await eventCheckouts(site.sql, site.payments, event)));
 };
 
 /** 144 random bits, URL-safe. */
@@ -64,30 +69,27 @@ const outOfStock = (error: unknown): string[] => {
 };
 
 const carrier: Carrier = async (params, body, objects, site) => {
-  const menu = readMenu(objects.film_studies);
   const fields =
     body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>) : null;
 
-  const films = objects.film ?? [];
-  const film = findFilm(films, text(fields ? fields.film : params.get("film")));
-  if (!film || !localStamp(film.starts)) {
-    return refuse("We couldn't find that screening — refresh the page and try again.");
+  const event = findEvent(objects.event ?? [], text(fields ? fields.event : params.get("event")));
+  if (!event || !localStamp(event.starts)) {
+    return refuse("We couldn't find that event — refresh the page and try again.");
   }
+  const menu = readMenu(event);
+  const selling = isOnSale(event) && menu.tickets.some((ticket) => ticket.available);
 
   if (!fields) {
-    const onSale = isOnSale(film);
-    const left = onSale
-      ? await remainingSpots(site, menu, film.path).catch((error) => {
-          console.error("Could not count Film Studies guests:", error);
+    const left = selling
+      ? await remainingSpots(site, menu, event.path).catch((error) => {
+          console.error("Could not count ticket holders:", error);
           return null;
         })
       : null;
-    return { ok: true, on_sale: onSale, max_guests: menu.maxGuests, spots_left: left };
+    return { ok: true, on_sale: selling, max_guests: menu.maxGuests, spots_left: left };
   }
 
-  if (!isOnSale(film)) {
-    return refuse("Online tickets for this screening are closed.");
-  }
+  if (!selling) return refuse("Online tickets for this event are closed.");
 
   const selection = parseSelection(fields, menu);
   if ("error" in selection) return refuse(selection.error);
@@ -100,21 +102,21 @@ const carrier: Carrier = async (params, body, objects, site) => {
   if (!phone) return refuse("That phone number doesn't look right.");
 
   const guests = ticketCount(selection);
-  if (guests > 0 && menu.maxGuests != null) {
+  if (menu.maxGuests != null) {
     let left: number | null;
     try {
-      left = await remainingSpots(site, menu, film.path);
+      left = await remainingSpots(site, menu, event.path);
     } catch (error) {
-      console.error("Could not count Film Studies guests:", error);
+      console.error("Could not count ticket holders:", error);
       return refuse("We couldn't check how many spots are left — please try again in a moment.");
     }
     if (left != null && guests > left) return { ...refuse(spotsRefusal(left)), spots_left: left };
   }
 
-  const title = text(film.title) || "Film Studies";
+  const title = text(event.title) || "Event";
   const summary = describeSelection(menu, selection);
   const siteUrl = site.url.replace(/\/+$/, "");
-  const page = latestFilm(films)?.path === film.path ? "/film-studies" : `/${film.path}`;
+  const page = `/${event.path}`;
   const token = randomToken();
 
   let checkout: { id: string; url: string };
@@ -124,22 +126,26 @@ const carrier: Carrier = async (params, body, objects, site) => {
       successUrl: `${siteUrl}${page}?paid=${encodeURIComponent(token)}`,
       cancelUrl: `${siteUrl}${page}`,
       customerEmail: email,
-      metadata: { film: title.slice(0, 255), guest: name.slice(0, 255), phone, order: summary.slice(0, 255) },
+      metadata: { event: title.slice(0, 255), guest: name.slice(0, 255), phone, order: summary.slice(0, 255) },
       idempotencyKey: token,
     });
   } catch (error) {
     if (outOfStock(error).length) return { ...refuse(spotsRefusal(0)), spots_left: 0 };
-    console.error("Could not start a Film Studies checkout:", error);
+    console.error("Could not start a ticket checkout:", error);
     return refuse(`We couldn't start checkout just now — please try again, or email us at ${CONTACT_EMAIL}.`);
   }
 
   try {
-    await recordCheckout(site.sql, { id: checkout.id, film: film.path, guests, summary, name, email, phone });
+    await recordCheckout(site.sql, { id: checkout.id, event: event.path, guests, summary, name, email, phone });
   } catch (error) {
-    console.error(`Could not record Film Studies checkout ${checkout.id}:`, error);
+    console.error(`Could not record ticket checkout ${checkout.id}:`, error);
   }
 
   return { ok: true, checkout_url: checkout.url };
+};
+
+export const paid: CarrierCheckoutPaid = async (checkout, _objects, site) => {
+  await markPaid(site.sql, checkout.id);
 };
 
 export default carrier;
