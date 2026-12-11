@@ -82,7 +82,7 @@
         <p class="eyebrow">{% if event.postponed_from != blank %}<s class="event__was">{{ event.postponed_from | date: '%A, %B %-d · %-I:%M%P' }}</s> {% endif %}<time datetime="{{ event.starts | date: '%Y-%m-%dT%H:%M' }}">{{ event.starts | date: '%A, %B %-d · %-I:%M%P' }}</time></p>
         <h3 class="event__title">{{ event.title }}</h3>
         <div class="markdown">{{ event.summary }}</div>
-        {% if event.rsvp_url != blank %}<a class="button" href="{{ event.rsvp_url }}">{% if event.rsvp_label != blank %}{{ event.rsvp_label }}{% else %}RSVP{% endif %}</a>{% endif %}
+        {% if event.rsvp_url != blank %}<a class="button" href="{{ event.rsvp_url }}">{% if event.rsvp_label != blank %}{{ event.rsvp_label }}{% else %}RSVP{% endif %}</a>{% elsif event.ticket.size > 0 %}<a class="button" href="/{{ event.path }}">{% if event.rsvp_label != blank %}{{ event.rsvp_label }}{% else %}Tickets{% endif %}</a>{% endif %}
       </div>
     </li>
     {% endfor %}

@@ -6,7 +6,7 @@
     <title>{{ title }}</title>
     <link rel="icon" type="image/x-icon" href="/img/favicon-100w.ico" />
     <link rel="canonical" href="{{ site_url }}/{% if canonical_path %}{{ canonical_path }}{% elsif page != 'index' %}{{ page }}{% endif %}" />
-    <meta name="theme-color" content="{% if film_backdrop %}#000000{% else %}#f3e7c6{% endif %}" />
+    <meta name="theme-color" content="#f3e7c6" />
     {% if description %}<meta name="description" content="{{ description }}" />
     <meta property="og:description" content="{{ description }}" />
     {% endif %}<meta property="og:site_name" content="{{ business.name }}" />
@@ -26,11 +26,10 @@
     {% endif %}
   </head>
 
-  <body data-light="{% if light %}{{ light }}{% else %}golden{% endif %}"{% if page != 'index' %} data-compact{% endif %}{% if film_backdrop %} data-backdrop="film"{% endif %}>
+  <body data-light="{% if light %}{{ light }}{% else %}golden{% endif %}"{% if page != 'index' %} data-compact{% endif %}>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    {% if film_backdrop %}<div class="grain" aria-hidden="true"></div>
-    {% else %}<div class="sky" aria-hidden="true">
+    <div class="sky" aria-hidden="true">
       <div class="sky__light sky__light--morning"></div>
       <div class="sky__light sky__light--midday"></div>
       <div class="sky__light sky__light--golden"></div>
@@ -38,7 +37,6 @@
       <div class="sky__light sky__light--night"></div>
       <div class="sky__sun"></div>
     </div>
-    {% endif %}
 
     <header class="masthead">
       {% if page == 'index' %}<h1 class="masthead__title"><a class="wordmark" href="/" aria-label="{{ business.name }}">NiCE DREAM</a></h1>
@@ -48,7 +46,6 @@
           <li><a href="/#visit">Visit</a></li>
           {% if events.size > 0 %}<li><a href="/#events">Events</a></li>
           {% endif %}<li><a href="/reservations"{% if page == 'reservations' %} aria-current="page"{% endif %}>Reservations</a></li>
-          <li><a href="/pie-preorder"{% if page == 'pie-preorder' %} aria-current="page"{% endif %}>Pies</a></li>
         </ul>
       </nav>
     </header>
@@ -70,9 +67,8 @@
       <p class="site-footer__fine">&copy; {{ "now" | date: "%Y" }} {{ business.name }}</p>
     </footer>
 
-    {% if film_backdrop %}{% else %}<canvas class="clouds" aria-hidden="true"></canvas>
-    {% endif %}<script defer src="/js/site.js"></script>
-    {% if film_backdrop %}{% else %}<script defer src="/js/clouds.js"></script>
-    {% endif %}
+    <canvas class="clouds" aria-hidden="true"></canvas>
+    <script defer src="/js/site.js"></script>
+    <script defer src="/js/clouds.js"></script>
   </body>
 </html>

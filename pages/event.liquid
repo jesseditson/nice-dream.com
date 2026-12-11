@@ -1,0 +1,75 @@
+{% assign event_slug = event.path | remove: 'event/' %}{% assign max_per_ticket = event.max_per_ticket | floor %}{% if max_per_ticket < 1 %}{% assign max_per_ticket = 10 %}{% endif %}{% assign page_title = event.title | append: ' — Nice Dream' %}{% assign page_description = event.title | append: ' at Nice Dream in Yucca Valley, ' %}{% assign event_date = event.starts | date: '%A, %B %-d' %}{% assign page_description = page_description | append: event_date | append: '.' %}{% assign page_image = '/img/nice-dream-logo-og.png' %}{% if event.image != blank %}{% assign page_image = event.image.url %}{% endif %}{%
+  layout 'theme'
+  , title: page_title
+  , page: 'event'
+  , canonical_path: event.path
+  , light: 'golden'
+  , description: page_description
+  , og_image: page_image
+  , stylesheet: '/css/reservations.css'
+%}
+<link rel="stylesheet" href="/css/tickets.css" />
+
+<section class="form-page" data-light="golden">
+  <h1 class="section-title form-page__title">{{ event.title }}</h1>
+  <div class="nd-sheet" id="tickets" data-event="{{ event_slug }}" data-starts="{{ event.starts | date: '%Y-%m-%d %H:%M' }}" data-when="{{ event_date }}">
+    <p class="eyebrow">{% if event.postponed_from != blank %}<s class="event__was">{{ event.postponed_from | date: '%A, %B %-d · %-I:%M%P' }}</s> {% endif %}<time datetime="{{ event.starts | date: '%Y-%m-%dT%H:%M' }}">{{ event.starts | date: '%A, %B %-d · %-I:%M%P' }}</time></p>
+    {% if event.summary != blank %}<div class="nd-blurb markdown">{{ event.summary }}</div>{% endif %}
+
+    <div id="ticket-form-view">
+      {% if event.ticket.size > 0 %}<p class="nd-notice" id="ticket-closed" role="note">Online tickets for this event are closed.</p>
+
+      <form id="ticket-form" data-endpoint="/carriers/tickets" data-max="{{ max_per_ticket }}" novalidate>
+        <p class="nd-notice" id="ticket-full" role="note">We're sold out for this event!</p>
+        <p class="nd-field-note" id="ticket-spots" aria-live="polite" hidden></p>
+        <ul class="nd-ticket-list" role="list">
+          {% for ticket in event.ticket %}{% if ticket.name != blank and ticket.price > 0 %}<li class="nd-ticket">
+            <div class="nd-ticket-text">
+              <span class="nd-ticket-name">{{ ticket.name }}</span>
+              {% if ticket.description != blank %}<span class="nd-ticket-description">{{ ticket.description }}</span>{% endif %}
+              <span class="nd-ticket-price" data-price="{{ ticket.price }}"></span>
+            </div>
+            <div class="nd-stepper">
+              <button class="nd-step" type="button" data-step="-1" aria-label="One fewer {{ ticket.name }}">&minus;</button>
+              <input class="nd-count" type="number" min="0" max="{{ max_per_ticket }}" step="1" value="0" inputmode="numeric" data-index="{{ forloop.index0 }}" data-name="{{ ticket.name | escape }}" data-price="{{ ticket.price }}" aria-label="Number of {{ ticket.name | downcase }} tickets" />
+              <button class="nd-step" type="button" data-step="1" aria-label="One more {{ ticket.name }}">+</button>
+            </div>
+          </li>
+          {% endif %}{% endfor %}
+        </ul>
+
+        <div class="nd-field">
+          <label class="nd-label" for="ticket-name">Your name</label>
+          <input class="nd-input" type="text" id="ticket-name" name="name" placeholder="First and last name" required autocomplete="name" />
+        </div>
+        <div class="nd-field">
+          <label class="nd-label" for="ticket-email">Email address</label>
+          <input class="nd-input" type="email" id="ticket-email" name="email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="nd-field">
+          <label class="nd-label" for="ticket-phone">Mobile number</label>
+          <input class="nd-input" type="tel" id="ticket-phone" name="phone" placeholder="(   )   -    " required autocomplete="tel" />
+        </div>
+
+        <p class="nd-ticket-total" id="ticket-total" aria-live="polite"></p>
+        <button class="nd-submit" type="submit">Continue to payment</button>
+        <p class="nd-field-note nd-pay-note">You'll pay on our secure checkout, then come right back here.</p>
+        <p class="nd-field-error nd-refusal" id="ticket-refusal" role="alert"></p>
+        <p class="nd-error" id="ticket-error">
+          Something went wrong &mdash; please email us at
+          <a class="nd-email" data-u="hello" data-d="nice-dream.com" href="#">hello<span>&#64;</span>nice-dream.com</a>.
+        </p>
+      </form>
+      {% elsif event.rsvp_url != blank %}<a class="nd-submit" href="{{ event.rsvp_url }}">{% if event.rsvp_label != blank %}{{ event.rsvp_label }}{% else %}RSVP{% endif %}</a>{% endif %}
+    </div>
+
+    <div id="ticket-confirmation" hidden>
+      <p class="nd-confirm-body" id="ticket-confirm-lead"></p>
+      <p class="nd-confirm-note">
+        Your receipt is on its way by email. Need to change something? Email us at
+        <a class="nd-email" data-u="hello" data-d="nice-dream.com" href="#">hello<span>&#64;</span>nice-dream.com</a>.
+      </p>
+    </div>
+  </div>
+  <script src="/js/tickets.js"></script>
+</section>

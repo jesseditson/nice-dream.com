@@ -215,52 +215,6 @@ export interface BusinessHoursObject {
   closes: string | null;
 }
 
-export interface PiePreorderObject {
-  /** `<object name>/<file name>` this object was read from. */
-  path: string;
-  /** The object's `order`, or null when it is unordered. */
-  order: number | null;
-  /** Pie pre-orders — carriers/pies and pages/pie-preorder.liquid both read these. */
-  title: string | null;
-  blurb: string | null;
-  blurb_note: string | null;
-  /** orders are taken until this local time, as "YYYY-MM-DD HH:MM" (24h) */
-  orders_close: string | null;
-  /** minutes between pickup times */
-  slot_minutes: number | null;
-  /** the most pies one order can take */
-  max_per_order: number | null;
-  /** an extra each pie can carry, sold as a Square modifier on the pie; blank add_on_name hides it */
-  add_on_name: string | null;
-  add_on_price: number | null;
-  add_on_modifier_id: string | null;
-  /** the Square location the orders are placed at and picked up from */
-  square_location_id: string | null;
-  /** the id from the orders spreadsheet's URL; shared with dinner.google_service_account as an Editor */
-  orders_sheet_id: string | null;
-  /** price is what the page shows; Square charges the catalog price of square_variation_id */
-  pies: PiePreorderPiesObject[];
-  /** first/last are the first and last pickup times as 24h HH:MM */
-  pickup_windows: PiePreorderPickupWindowsObject[];
-}
-
-// Child objects are read from their parent's file, so they have no path/order.
-/** price is what the page shows; Square charges the catalog price of square_variation_id */
-export interface PiePreorderPiesObject {
-  name: string | null;
-  description: string | null;
-  price: number | null;
-  square_variation_id: string | null;
-}
-
-// Child objects are read from their parent's file, so they have no path/order.
-/** first/last are the first and last pickup times as 24h HH:MM */
-export interface PiePreorderPickupWindowsObject {
-  date: string | null;
-  first: string | null;
-  last: string | null;
-}
-
 /**
  * The home page's opening: the line above the hours, and the photos beside them. One photo shows
  * large; more than one shows as a stack, like a section's gallery.
@@ -308,27 +262,58 @@ export interface OfferingPhotoObject {
   alt: string | null;
 }
 
-/** Events. The home page lists the ones that haven't ended yet, and hides the section when there are none. */
+/**
+ * Events. The home page lists the ones that haven't ended yet, and hides the section when there are none.
+ * The file name is the event's page, so objects/event/film-studies.toml is /event/film-studies.
+ */
 export interface EventObject {
   /** `<object name>/<file name>` this object was read from. */
   path: string;
   /** The object's `order`, or null when it is unordered. */
   order: number | null;
   title: string | null;
-  /** "2026-12-05 18:00:00", in Yucca Valley time */
+  /** "2026-12-05 18:00:00", in Yucca Valley time. Online tickets close once it starts. */
   starts: string | null;
+  /** the original date when an event has been postponed; the home page and the event's page show it struck through before starts */
+  postponed_from: string | null;
   ends: string | null;
   summary: string | null;
   image: ArchivalFile | null;
   image_alt: string | null;
-  /** where guests RSVP; the button is hidden while this is blank */
+  /** where guests RSVP instead of buying tickets here; the button is hidden while this is blank */
   rsvp_url: string | null;
   rsvp_label: string | null;
+  /**
+   * Tickets — carriers/tickets and pages/event.liquid both read these.
+   * the most of each ticket one order can take
+   */
+  max_per_ticket: number | null;
+  /** how many guests the event takes online: every ticket is one guest; blank or 0 for no limit */
+  max_guests: number | null;
+  /**
+   * An event with a ticket sells them on its page. price is what the page shows. With variant_id set, checkout
+   * charges the price of that item variation in the site's connected payment account, so keep the two in step;
+   * blank charges a plain line at price.
+   */
+  ticket: EventTicketObject[];
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * An event with a ticket sells them on its page. price is what the page shows. With variant_id set, checkout
+ * charges the price of that item variation in the site's connected payment account, so keep the two in step;
+ * blank charges a plain line at price.
+ */
+export interface EventTicketObject {
+  name: string | null;
+  description: string | null;
+  price: number | null;
+  variant_id: string | null;
 }
 
 /**
- * Film Studies: one film a month. The file name is the film's archive page, so objects/film/footprints.toml
- * is /film/footprints. /film-studies shows whichever film screens latest, and lists the rest as past films.
+ * Film Studies: one film a month. Nothing renders these while no screening is scheduled; tickets to a
+ * screening are sold from its event (see [event.ticket]).
  */
 export interface FilmObject {
   /** `<object name>/<file name>` this object was read from. */
@@ -338,8 +323,10 @@ export interface FilmObject {
   title: string | null;
   /** other titles it goes by, e.g. "Footprints · Le Orme" */
   also_known_as: string | null;
-  /** "2026-12-01 18:00:00", in Yucca Valley time. Online tickets close once it starts. */
+  /** "2026-12-01 18:00:00", in Yucca Valley time */
   starts: string | null;
+  /** the original date when a screening has been postponed; the home page shows it struck through */
+  postponed_from: string | null;
   poster: ArchivalFile | null;
   poster_alt: string | null;
   synopsis: string | null;
@@ -385,11 +372,11 @@ export interface FilmStudiesObject {
   /** The object's `order`, or null when it is unordered. */
   order: number | null;
   /**
-   * Film Studies tickets — carriers/film-studies and pages/film-studies.liquid both read these.
-   * the About Film Studies dropdown, on every film's page
+   * What every Film Studies screening shares.
+   * the About Film Studies text
    */
   about: string | null;
-  /** the About Your Host dropdown, under About Film Studies; blank hides it */
+  /** the About Your Host text */
   about_host: string | null;
   /** the most of each ticket one order can take */
   max_per_ticket: number | null;
@@ -397,27 +384,23 @@ export interface FilmStudiesObject {
   max_guests: number | null;
   donation_title: string | null;
   donation_description: string | null;
-  /** the Square variation donations sell as (a variable-price item with no tax); blank sends a plain line item */
-  donation_variation_id: string | null;
-  /** the Square location orders are placed at */
-  square_location_id: string | null;
   /**
-   * price is what the page shows. With square_variation_id set, Square charges that variation's catalog price
-   * and tax, so keep the two in step; blank sends a plain, untaxed line item at price.
+   * what a screening's tickets cost; variant_id is the item variation each sells as in the site's connected
+   * payment account. Copy these onto a screening's event to sell them.
    */
   ticket: FilmStudiesTicketObject[];
 }
 
 // Child objects are read from their parent's file, so they have no path/order.
 /**
- * price is what the page shows. With square_variation_id set, Square charges that variation's catalog price
- * and tax, so keep the two in step; blank sends a plain, untaxed line item at price.
+ * what a screening's tickets cost; variant_id is the item variation each sells as in the site's connected
+ * payment account. Copy these onto a screening's event to sell them.
  */
 export interface FilmStudiesTicketObject {
   name: string | null;
   description: string | null;
   price: number | null;
-  square_variation_id: string | null;
+  variant_id: string | null;
 }
 
 /** Every object in the site, keyed by name. */
@@ -427,7 +410,6 @@ export interface ArchivalObjects {
   dinner: DinnerObject;
   emails: EmailsObject;
   business: BusinessObject;
-  pie_preorder: PiePreorderObject;
   /**
    * The home page's opening: the line above the hours, and the photos beside them. One photo shows
    * large; more than one shows as a stack, like a section's gallery.
@@ -438,18 +420,19 @@ export interface ArchivalObjects {
    * section's anchor, so objects/offering/coffee.toml is /#coffee.
    */
   offering: OfferingObject[];
-  /** Events. The home page lists the ones that haven't ended yet, and hides the section when there are none. */
+  /**
+   * Events. The home page lists the ones that haven't ended yet, and hides the section when there are none.
+   * The file name is the event's page, so objects/event/film-studies.toml is /event/film-studies.
+   */
   event: EventObject[];
   /**
-   * Film Studies: one film a month. The file name is the film's archive page, so objects/film/footprints.toml
-   * is /film/footprints. /film-studies shows whichever film screens latest, and lists the rest as past films.
+   * Film Studies: one film a month. Nothing renders these while no screening is scheduled; tickets to a
+   * screening are sold from its event (see [event.ticket]).
    */
   film: FilmObject[];
   film_studies: FilmStudiesObject;
 }
 
-import type { CarrierEnv } from "@archival/carrier";
-
 declare module "@archival/carrier" {
-  interface SiteObjects extends Omit<ArchivalObjects, keyof CarrierEnv> {}
+  interface SiteObjects extends ArchivalObjects {}
 }

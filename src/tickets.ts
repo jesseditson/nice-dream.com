@@ -10,28 +10,27 @@
 
   type CheckoutResult = { ok: boolean; error?: string; checkout_url?: string; spots_left?: number | null };
   type Availability = { ok: boolean; on_sale?: boolean; spots_left?: number | null };
-  type Receipt = { name: string; summary: string; tickets: boolean };
+  type Receipt = { event: string; name: string; summary: string };
 
   const section = byId("tickets");
-  const form = byId<HTMLFormElement>("film-form");
+  const form = byId<HTMLFormElement>("ticket-form");
   if (!section || !form) return;
 
-  const endpoint = form.dataset.endpoint ?? "/carriers/film-studies";
+  const endpoint = form.dataset.endpoint ?? "/carriers/tickets";
   const maxPerTicket = Number(form.dataset.max) || 10;
-  const ticketInputs = Array.from(form.querySelectorAll<HTMLInputElement>(".film-ticket-count"));
-  const donationInput = byId<HTMLInputElement>("film-donation");
+  const ticketInputs = Array.from(form.querySelectorAll<HTMLInputElement>(".nd-count"));
   const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-  const RECEIPT_KEY = "film-studies:receipt";
+  const RECEIPT_KEY = "tickets:receipt";
 
   const money = (amount: number): string => (Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`);
 
-  form.querySelectorAll<HTMLElement>(".nd-pie-price").forEach((price) => {
+  form.querySelectorAll<HTMLElement>(".nd-ticket-price").forEach((price) => {
     price.textContent = money(Number(price.dataset.price) || 0);
   });
 
   const setVisible = (element: HTMLElement, visible: boolean) => element.classList.toggle("visible", visible);
 
-  /** Compares the restaurant's wall clock with the screening's start, which is written in its local time. */
+  /** Compares the restaurant's wall clock with the event's start, which is written in its local time. */
   const hasStarted = (): boolean => {
     const starts = section.dataset.starts ?? "";
     if (!starts) return false;
@@ -48,16 +47,12 @@
     return `${part("year")}-${part("month")}-${part("day")} ${part("hour")}:${part("minute")}` >= starts;
   };
 
-  const showClosedIfStarted = () => {
-    if (!hasStarted()) return;
-    setVisible(byId("film-closed"), true);
+  const showClosed = () => {
+    setVisible(byId("ticket-closed"), true);
     form.style.display = "none";
-    document.querySelectorAll<HTMLElement>("[data-film-sale]").forEach((element) => {
-      element.hidden = true;
-    });
   };
 
-  /** Guests the screening can still take online; null when there's no limit or it couldn't be checked. */
+  /** Guests the event can still take online; null when there's no limit or it couldn't be checked. */
   let spotsLeft: number | null = null;
 
   const quantity = (input: HTMLInputElement): number =>
@@ -74,29 +69,24 @@
 
   const spotsMessage = (left: number): string => `Only ${left} ticket${left === 1 ? "" : "s"} left.`;
 
-  const donation = (): number | null => {
-    const raw = donationInput.value.replace(/[$,\s]/g, "");
-    if (!raw) return 0;
-    if (!/^\d+(\.\d{1,2})?$/.test(raw)) return null;
-    return Number(raw);
-  };
-
-  const describe = (): string => {
-    const parts = ticketInputs.flatMap((input) => {
-      const count = quantity(input);
-      return count ? [`${count} ${input.dataset.name}${count === 1 ? "" : "s"}`] : [];
-    });
-    const gift = donation();
-    if (gift) parts.push(`a ${money(gift)} tip`);
-    return parts.join(", ");
-  };
+  const describe = (): string =>
+    ticketInputs
+      .flatMap((input) => {
+        const count = quantity(input);
+        return count ? [`${count} ${input.dataset.name}${count === 1 ? "" : "s"}`] : [];
+      })
+      .join(", ");
 
   const updateTotal = () => {
     for (const input of ticketInputs) input.value = String(quantity(input));
-    const total =
-      ticketInputs.reduce((sum, input) => sum + quantity(input) * (Number(input.dataset.price) || 0), 0) +
-      (donation() ?? 0);
-    byId("film-total").textContent = total ? `Total · ${money(total)}` : "";
+    const total = ticketInputs.reduce((sum, input) => sum + quantity(input) * (Number(input.dataset.price) || 0), 0);
+    byId("ticket-total").textContent = total ? `Total · ${money(total)}` : "";
+  };
+
+  const showRefusal = (message: string) => {
+    const refusal = byId("ticket-refusal");
+    refusal.textContent = message;
+    setVisible(refusal, message !== "");
   };
 
   form.querySelectorAll<HTMLButtonElement>(".nd-step").forEach((button) => {
@@ -119,33 +109,30 @@
       updateTotal();
     }),
   );
-  donationInput.addEventListener("input", updateTotal);
-
-  const showRefusal = (message: string) => {
-    const refusal = byId("film-refusal");
-    refusal.textContent = message;
-    setVisible(refusal, message !== "");
-  };
 
   const applySpots = (left: number | null | undefined) => {
     spotsLeft = typeof left === "number" ? Math.max(0, left) : null;
     const full = spotsLeft === 0;
-    setVisible(byId("film-full"), full);
-    form.querySelectorAll<HTMLElement>(".film-ticket").forEach((row) => {
-      row.hidden = full;
+    setVisible(byId("ticket-full"), full);
+    form.querySelectorAll<HTMLElement>(".nd-ticket-list, .nd-field, .nd-submit, .nd-pay-note").forEach((element) => {
+      element.hidden = full;
     });
     for (const input of ticketInputs) fitToSpots(input);
-    const note = byId("film-spots");
+    const note = byId("ticket-spots");
     note.hidden = spotsLeft == null || full || spotsLeft > 10;
     if (!note.hidden && spotsLeft != null) note.textContent = `${spotsLeft} ticket${spotsLeft === 1 ? "" : "s"} left`;
     updateTotal();
   };
 
   const checkSpots = () => {
-    fetch(`${endpoint}?film=${encodeURIComponent(section.dataset.film ?? "")}`, { headers: { accept: "application/json" } })
+    fetch(`${endpoint}?event=${encodeURIComponent(section.dataset.event ?? "")}`, {
+      headers: { accept: "application/json" },
+    })
       .then((response) => (response.ok ? (response.json() as Promise<Availability>) : null))
       .then((result) => {
-        if (result?.ok) applySpots(result.spots_left);
+        if (!result?.ok) return;
+        if (result.on_sale === false) showClosed();
+        else applySpots(result.spots_left);
       })
       .catch(() => {
         // The carrier checks again when the order is sent.
@@ -168,7 +155,8 @@
   const recall = (): Receipt | null => {
     try {
       const saved = sessionStorage.getItem(RECEIPT_KEY);
-      return saved ? (JSON.parse(saved) as Receipt) : null;
+      const receipt = saved ? (JSON.parse(saved) as Receipt) : null;
+      return receipt?.event === section.dataset.event ? receipt : null;
     } catch {
       return null;
     }
@@ -177,15 +165,10 @@
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     showRefusal("");
-    byId("film-error").style.display = "none";
+    byId("ticket-error").style.display = "none";
 
-    const gift = donation();
-    if (gift == null) {
-      showRefusal("Enter the tip in dollars, like 20.");
-      return;
-    }
-    if (!ticketInputs.some((input) => quantity(input) > 0) && !gift) {
-      showRefusal("Pick a ticket or add a tip.");
+    if (!ticketInputs.some((input) => quantity(input) > 0)) {
+      showRefusal("Pick at least one ticket.");
       return;
     }
 
@@ -193,16 +176,15 @@
     for (const input of ticketInputs) {
       if (quantity(input) && input.dataset.index) tickets[input.dataset.index] = quantity(input);
     }
-    const name = byId<HTMLInputElement>("film-name").value.trim();
+    const name = byId<HTMLInputElement>("ticket-name").value.trim();
     const payload = {
-      film: section.dataset.film,
+      event: section.dataset.event,
       tickets,
-      donation: donationInput.value,
       name,
-      email: byId<HTMLInputElement>("film-email").value,
-      phone: byId<HTMLInputElement>("film-phone").value,
+      email: byId<HTMLInputElement>("ticket-email").value,
+      phone: byId<HTMLInputElement>("ticket-phone").value,
     };
-    remember({ name, summary: describe(), tickets: Object.keys(tickets).length > 0 });
+    remember({ event: section.dataset.event ?? "", name, summary: describe() });
 
     setBusy(true);
     const timeout = new Promise<never>((_, reject) => {
@@ -222,24 +204,24 @@
         if (!result.ok || !result.checkout_url) {
           if (result.spots_left !== undefined) applySpots(result.spots_left);
           showRefusal(result.error ?? "We couldn't start checkout.");
-          showClosedIfStarted();
+          if (hasStarted()) showClosed();
           setBusy(false);
           return;
         }
         window.location.href = result.checkout_url;
       })
       .catch(() => {
-        byId("film-error").style.display = "block";
+        byId("ticket-error").style.display = "block";
         setBusy(false);
       });
   });
 
-  // Coming back from Square with the browser's back button restores the page mid-submit.
+  // Coming back from checkout with the browser's back button restores the page mid-submit.
   window.addEventListener("pageshow", () => setBusy(false));
 
   const showConfirmation = () => {
     const receipt = recall();
-    const lead = byId("film-confirm-lead");
+    const lead = byId("ticket-confirm-lead");
     const strong = (text: string) => {
       const element = document.createElement("strong");
       element.textContent = text;
@@ -250,22 +232,17 @@
     lead.append(`Thank you${first ? `, ${first}` : ""}! `);
     if (receipt?.summary) lead.append("Your order is in: ", strong(receipt.summary), ". ");
     else lead.append("Your order is in. ");
-    if (!receipt || receipt.tickets) {
-      lead.append("See you ", strong(section.dataset.when ?? "at the screening"), " — just give your name when you arrive.");
-    }
-    byId("film-checkout-title").textContent = "You're all set!";
-    byId("film-form-view").hidden = true;
-    byId("film-confirmation").hidden = false;
-    const reveal = () => section.scrollIntoView({ block: "start", behavior: "instant" });
-    if (document.readyState === "complete") reveal();
-    else window.addEventListener("load", reveal, { once: true });
+    lead.append("See you ", strong(section.dataset.when ?? "there"), " — just give your name when you arrive.");
+    byId("ticket-form-view").hidden = true;
+    byId("ticket-confirmation").hidden = false;
   };
 
   if (new URLSearchParams(window.location.search).has("paid")) {
     showConfirmation();
+  } else if (hasStarted()) {
+    showClosed();
   } else {
     updateTotal();
-    showClosedIfStarted();
-    if (!hasStarted()) checkSpots();
+    checkSpots();
   }
 })();
