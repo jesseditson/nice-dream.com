@@ -1,0 +1,74 @@
+title = "Order for Pickup"
+blurb = """
+Order lunch and mini cakes ahead, then grab them at the pastry counter. Online orders run Thursday through Sunday: lunch pickup is 11:15am to 2:30pm, and mini cakes are 8am to 7pm.
+"""
+paused = false
+closed_message = "Online ordering is closed right now. Come see us at the counter!"
+pickup_instructions = "Grab your order at the pastry counter. Need to change something? Text us at (760) 239-7919 and we'll take care of it. We don't send texts when your order is ready, so just swing by at your pickup time."
+store_policies = """
+Pickup only at Nice Dream, 56778 Twenty-Nine Palms Hwy, Yucca Valley. Grab your order at the pastry counter. Online orders run Thursday through Sunday. Lunch pickup is 11:15am to 2:30pm and mini cakes are 8am to 7pm. You can order up to 7 days ahead.
+
+Need to change something? Text us at (760) 239-7919. We can't take changes by phone. Cancel at least 24 hours before pickup for a full refund. After that we may have already made your order, so we can't refund it.
+
+We don't text when your order is ready, so just swing by at your pickup time. We hold orders until close that day.
+
+We cook with tamari instead of soy sauce, so our lunch is naturally gluten free. Allergens are listed with each item. Our kitchen handles sesame, soy, fish, eggs, dairy and nuts, so we can't promise anything is free from cross contact. Our fish is wild, so bones may be present.
+"""
+slot_minutes = 15.0
+prep_minutes = 15.0
+order_ahead_days = 7.0
+kitchen_ticket_minutes = 10.0
+tip_percents = "18, 20, 25"
+email_subject = "Your Nice Dream order {number} — pickup {pickup}"
+email_from = ""
+square_location_id = "LD5VJT9B9ADK7"
+square_application_id = ""
+
+[[menus]]
+square_menu_id = "ZLKVIUUJ7O2ASILHBNSPBXPU"
+
+[[menus]]
+square_menu_id = "Z4WOV5J3SD2WTKNQTGOMV43W"
+name = "Pastries"
+
+[[items]]
+square_item = "E5243WGW2SPRQGCVLLUOMCDE"
+name = ""
+subtitle = "Comes with 3 market sides"
+
+[[items]]
+square_item = "OWCJE6JX53SBYNWCV6SKCMOO"
+name = ""
+subtitle = "Snack-Sized Japanese Rice Balls"
+
+[[items]]
+square_item = "3YDBDG7WRZHYXST5JGZWADIG"
+name = ""
+subtitle = "Choose two onigiri. Comes with 3 market sides"
+
+[[items]]
+square_item = "Lunch Sides"
+name = "Add Lunch Sides"
+subtitle = ""
+
+[[options]]
+square_item_id = "E5243WGW2SPRQGCVLLUOMCDE"
+square_option_list_id = "XOT5FDOEFABPQVIOK5AMYJPD"
+label = "Sides"
+max = 3.0
+
+[[options]]
+square_item_id = "3YDBDG7WRZHYXST5JGZWADIG"
+square_option_list_id = "XOT5FDOEFABPQVIOK5AMYJPD"
+label = "Sides"
+max = 3.0
+
+[[options]]
+square_item_id = ""
+square_option_list_id = "SC5PFGUSLSFYK4K5EGSNHZEH"
+label = "Vegan Sides or No Sesame"
+
+[[options]]
+square_item_id = ""
+square_option_list_id = "4HLS5RDQGJVQWQ3CABDMQG3F"
+label = "Onigiri"

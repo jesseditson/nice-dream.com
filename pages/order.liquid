@@ -1,0 +1,158 @@
+{%
+  layout 'theme'
+  , title: 'Order for Pickup — Nice Dream'
+  , page: 'order'
+  , light: 'midday'
+  , description: 'Order lunch and mini cakes from Nice Dream for pickup in Yucca Valley.'
+  , stylesheet: '/css/reservations.css'
+%}
+<link rel="stylesheet" type="text/css" href="/css/order.css" />
+
+<section class="form-page" data-light="midday">
+  <h1 class="section-title form-page__title">{{ online_order.title }}</h1>
+
+  <div class="od" id="od" data-endpoint="/carriers/orders" data-sdk="https://web.squarecdn.com/v1/square.js">
+    <!-- ── MENU ───────────────────────────────────────────────────────────── -->
+    <div class="od-view" id="od-menu-view">
+      <div class="nd-sheet od-intro">
+        <div class="nd-blurb markdown">{{ online_order.blurb }}</div>
+        <p class="nd-notice od-closed" id="od-closed" role="status"></p>
+        <ul class="od-closures" id="od-closures" role="list"></ul>
+        <details class="od-drawer">
+          <summary>Store policies</summary>
+          <div class="markdown">{{ online_order.store_policies }}</div>
+        </details>
+      </div>
+
+      <div class="od-menus" id="od-menus">
+        <p class="od-status" id="od-status" role="status">Loading the menu…</p>
+      </div>
+    </div>
+
+    <!-- ── CHECKOUT ───────────────────────────────────────────────────────── -->
+    <div class="od-view" id="od-checkout-view" hidden>
+      <div class="nd-sheet">
+        <button class="od-back" type="button" id="od-back">&larr; Back to the menu</button>
+        <h2 class="od-heading">Your order</h2>
+        <ul class="od-lines" id="od-lines" role="list"></ul>
+
+        <form id="od-checkout" novalidate>
+          <div class="nd-field od-when">
+            <div>
+              <label class="nd-label" for="od-date">Pickup day</label>
+              <select class="nd-select" id="od-date" name="date"></select>
+            </div>
+            <div>
+              <label class="nd-label" for="od-time">Pickup time</label>
+              <select class="nd-select" id="od-time" name="time"></select>
+            </div>
+            <p class="nd-field-note od-when__note" id="od-pickup-note"></p>
+          </div>
+
+          <div class="nd-field">
+            <label class="nd-label" for="od-name">Your name</label>
+            <input class="nd-input" type="text" id="od-name" name="name" placeholder="First and last name" required autocomplete="name" maxlength="80" />
+            <p class="nd-field-note">We'll put it on your order so we can find it at pickup.</p>
+          </div>
+
+          <div class="nd-field">
+            <label class="nd-label" for="od-email">Email address</label>
+            <input class="nd-input" type="email" id="od-email" name="email" placeholder="you@example.com" required autocomplete="email" />
+          </div>
+
+          <div class="nd-notice visible od-instructions">
+            <p><strong>Pickup.</strong> {{ online_order.pickup_instructions }}</p>
+          </div>
+
+          <div class="nd-field od-tip-field">
+            <span class="nd-label" id="od-tip-label">Add a tip</span>
+            <div class="nd-pills" id="od-tips" role="radiogroup" aria-labelledby="od-tip-label"></div>
+            <div class="od-custom-tip" id="od-custom-tip" hidden>
+              <label class="od-custom-tip__label" for="od-custom-tip-amount">Tip amount</label>
+              <span class="od-custom-tip__dollar" aria-hidden="true">$</span>
+              <input class="nd-input nd-input--short" type="text" id="od-custom-tip-amount" inputmode="decimal" placeholder="0.00" autocomplete="off" />
+            </div>
+          </div>
+
+          <dl class="od-totals" id="od-totals" aria-live="polite"></dl>
+
+          <div class="od-pay" id="od-pay">
+            <div class="od-wallets" id="od-wallets">
+              <div class="od-apple-pay" id="od-apple-pay" role="button" tabindex="0" aria-label="Pay with Apple Pay" hidden></div>
+              <div class="od-google-pay" id="od-google-pay" hidden></div>
+            </div>
+            <p class="od-or" id="od-or" hidden><span>or pay by card</span></p>
+            <div class="od-card" id="od-card"></div>
+            <button class="nd-submit" type="submit" id="od-pay-button" disabled>Pay</button>
+            <p class="nd-field-note od-pay-note">Payments go through Square. Square emails your receipt, and we'll email your pickup details.</p>
+          </div>
+
+          <p class="nd-field-error nd-refusal" id="od-refusal" role="alert"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── CONFIRMATION ───────────────────────────────────────────────────── -->
+    <div class="od-view" id="od-confirmation-view" hidden>
+      <div class="nd-sheet">
+        <img class="confirm-karen" src="/img/confirm-karen-clear.png" alt="Karen curled up asleep" />
+        <h2 class="nd-confirm-title">Order<br />placed.</h2>
+
+        <svg class="nd-wave" viewBox="0 0 560 9" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d="M0 5 Q14 0 28 5 T56 5 T84 5 T112 5 T140 5 T168 5 T196 5 T224 5 T252 5 T280 5 T308 5 T336 5 T364 5 T392 5 T420 5 T448 5 T476 5 T504 5 T532 5 T560 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+
+        <p class="nd-confirm-body">
+          Thank you, <strong id="od-confirm-name"></strong>! Your order will be ready for pickup on
+          <strong id="od-confirm-pickup"></strong>.
+        </p>
+        <p class="od-number">Order <strong id="od-confirm-number"></strong></p>
+        <ul class="od-lines od-lines--static" id="od-confirm-lines" role="list"></ul>
+        <dl class="od-totals" id="od-confirm-totals"></dl>
+        <div class="nd-notice visible od-instructions">
+          <p>{{ online_order.pickup_instructions }}</p>
+        </div>
+        <p class="nd-confirm-note">
+          We've emailed your pickup details to <span id="od-confirm-email"></span>, and Square emails your receipt.
+          <a id="od-receipt" href="#" target="_blank" rel="noopener" hidden>See your receipt</a>
+        </p>
+        <button class="nd-submit nd-submit--quiet visible" type="button" id="od-new-order">Start a new order</button>
+      </div>
+    </div>
+
+    <!-- ── CART BAR ───────────────────────────────────────────────────────── -->
+    <div class="od-bar" id="od-bar" hidden>
+      <button class="od-bar__button" type="button" id="od-bar-button">
+        <span class="od-bar__count" id="od-bar-count"></span>
+        <span>View order</span>
+        <span class="od-bar__total" id="od-bar-total"></span>
+      </button>
+    </div>
+
+    <!-- ── ITEM ───────────────────────────────────────────────────────────── -->
+    <dialog class="od-dialog" id="od-dialog" aria-labelledby="od-dialog-title">
+      <form class="od-dialog__sheet" id="od-item-form" method="dialog" novalidate>
+        <button class="od-dialog__close" type="button" id="od-dialog-close" aria-label="Close">&times;</button>
+        <img class="od-dialog__image" id="od-dialog-image" alt="" hidden />
+        <div class="od-dialog__body">
+          <h2 class="od-dialog__title" id="od-dialog-title"></h2>
+          <div class="od-dialog__description" id="od-dialog-description"></div>
+          <div id="od-dialog-choices"></div>
+          <div class="nd-field od-dialog__quantity">
+            <span class="nd-label">How many?</span>
+            <div class="nd-stepper">
+              <button class="nd-step" type="button" data-step="-1" aria-label="One fewer">&minus;</button>
+              <input class="nd-count" id="od-dialog-quantity" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" aria-label="How many" />
+              <button class="nd-step" type="button" data-step="1" aria-label="One more">+</button>
+            </div>
+          </div>
+          <p class="nd-field-error" id="od-dialog-error" role="alert"></p>
+        </div>
+        <div class="od-dialog__footer">
+          <button class="nd-submit" type="submit" id="od-dialog-add">Add to order</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+  <script src="/js/order.js" defer></script>
+</section>
