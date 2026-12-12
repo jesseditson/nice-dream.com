@@ -29,6 +29,10 @@ const event = (path: string, starts: string): EventObject => ({
   rsvp_label: null,
   max_per_ticket: 4,
   max_guests: 50,
+  two_tops: null,
+  four_tops: null,
+  communal_tables: null,
+  seating: [],
   ticket: [
     { name: "Admission", description: null, price: 15, variant_id: "" },
     { name: "Unpriced", description: null, price: null, variant_id: "" },

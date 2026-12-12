@@ -8,8 +8,16 @@
     link.textContent = address;
   });
 
-  type CheckoutResult = { ok: boolean; error?: string; checkout_url?: string; spots_left?: number | null };
-  type Availability = { ok: boolean; on_sale?: boolean; spots_left?: number | null };
+  type TableKind = "two" | "four" | "communal";
+  type SeatingState = { time: string; label: string; open: boolean; free: Record<TableKind, number> };
+  type CheckoutResult = {
+    ok: boolean;
+    error?: string;
+    checkout_url?: string;
+    spots_left?: number | null;
+    seatings?: SeatingState[] | null;
+  };
+  type Availability = { ok: boolean; on_sale?: boolean; spots_left?: number | null; seatings?: SeatingState[] | null };
   type Receipt = { event: string; name: string; summary: string };
 
   const section = byId("tickets");
@@ -21,6 +29,26 @@
   const ticketInputs = Array.from(form.querySelectorAll<HTMLInputElement>(".nd-count"));
   const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const RECEIPT_KEY = "tickets:receipt";
+
+  // A seated event books the tickets as one party at one table, at the seating picked.
+  const seated = form.dataset.seated !== undefined;
+  const partyMax = Number(form.dataset.partyMax) || maxPerTicket;
+  const largePartyMin = Number(form.dataset.largePartyMin) || 0;
+  const seatingRadios = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="seating"]'));
+  /** What the carrier last said about each seating; null until then, or when it couldn't check. */
+  let seatings: SeatingState[] | null = null;
+
+  /** "17:30" → "5:30pm", the way the reservations page writes times. */
+  const formatTime = (time: string): string => {
+    const [hours, minutes] = time.split(":").map(Number);
+    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return time;
+    return `${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""}${hours < 12 ? "am" : "pm"}`;
+  };
+  section.querySelectorAll<HTMLElement>(".nd-seating-time").forEach((element) => {
+    element.textContent = formatTime(element.dataset.time ?? "");
+  });
+
+  const kindFor = (party: number): TableKind => (party <= 2 ? "two" : party <= 4 ? "four" : "communal");
 
   const money = (amount: number): string => (Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`);
 
@@ -60,11 +88,15 @@
 
   const ticketTotal = (): number => ticketInputs.reduce((sum, input) => sum + quantity(input), 0);
 
-  /** Trims `input` so every ticket together stays within the spots left. */
+  /** Most guests one order can take: the spots left, or a seated event's largest party. */
+  const orderLimit = (): number | null => (seated ? partyMax : spotsLeft);
+
+  /** Trims `input` so every ticket together stays within the order's limit. */
   const fitToSpots = (input: HTMLInputElement) => {
-    if (spotsLeft == null) return;
+    const limit = orderLimit();
+    if (limit == null) return;
     const others = ticketTotal() - quantity(input);
-    input.value = String(Math.max(0, Math.min(quantity(input), spotsLeft - others)));
+    input.value = String(Math.max(0, Math.min(quantity(input), limit - others)));
   };
 
   const spotsMessage = (left: number): string => `Only ${left} ticket${left === 1 ? "" : "s"} left.`;
@@ -81,6 +113,44 @@
     for (const input of ticketInputs) input.value = String(quantity(input));
     const total = ticketInputs.reduce((sum, input) => sum + quantity(input) * (Number(input.dataset.price) || 0), 0);
     byId("ticket-total").textContent = total ? `Total · ${money(total)}` : "";
+    if (seated) updateSeatings();
+  };
+
+  /** Turns off the seatings that can't seat the party as it stands, and shows the large-party notice. */
+  function updateSeatings() {
+    const party = ticketTotal();
+    const kind = kindFor(party);
+    const largeNotice = document.getElementById("ticket-large-party");
+    if (largeNotice) setVisible(largeNotice, largePartyMin > 0 && party >= largePartyMin);
+    const full: string[] = [];
+    for (const radio of seatingRadios) {
+      const state = seatings?.find((seating) => seating.time === radio.value);
+      const fits =
+        !state ||
+        (state.open && (party ? state.free[kind] > 0 : Object.values(state.free).some((count) => count > 0)));
+      radio.disabled = !fits;
+      if (!fits && radio.checked) radio.checked = false;
+      radio.nextElementSibling?.classList.toggle("nd-pill--off", !fits);
+      if (!fits && state?.open && party) full.push(formatTime(state.time));
+    }
+    const note = byId("ticket-seating-note");
+    note.textContent = full.length
+      ? `${full.join(" and ")} ${full.length === 1 ? "has" : "have"} no tables left for a party of ${party}.`
+      : "";
+  }
+
+  const applySeatings = (states: SeatingState[] | null | undefined) => {
+    if (states === undefined) return;
+    seatings = states;
+    const soldOut =
+      !!states && states.every((state) => !state.open || Object.values(state.free).every((count) => count === 0));
+    setVisible(byId("ticket-full"), soldOut);
+    form
+      .querySelectorAll<HTMLElement>(".nd-ticket-list, .nd-field, .nd-submit, .nd-pay-note, #ticket-party-note")
+      .forEach((element) => {
+        element.hidden = soldOut;
+      });
+    updateSeatings();
   };
 
   const showRefusal = (message: string) => {
@@ -94,11 +164,17 @@
       const input = button.parentElement?.querySelector<HTMLInputElement>(".nd-count");
       if (!input) return;
       const step = Number(button.dataset.step);
+      const tooBig = document.getElementById("ticket-party-too-big");
+      if (step > 0 && seated && ticketTotal() >= partyMax) {
+        if (tooBig) setVisible(tooBig, true);
+        return;
+      }
       if (step > 0 && spotsLeft != null && ticketTotal() >= spotsLeft) {
         showRefusal(spotsMessage(spotsLeft));
         return;
       }
       input.value = String(quantity(input) + step);
+      if (tooBig) setVisible(tooBig, false);
       showRefusal("");
       updateTotal();
     });
@@ -132,6 +208,7 @@
       .then((result) => {
         if (!result?.ok) return;
         if (result.on_sale === false) showClosed();
+        else if (seated) applySeatings(result.seatings);
         else applySpots(result.spots_left);
       })
       .catch(() => {
@@ -171,6 +248,11 @@
       showRefusal("Pick at least one ticket.");
       return;
     }
+    const seating = seatingRadios.find((radio) => radio.checked)?.value;
+    if (seated && !seating) {
+      showRefusal("Pick a seating.");
+      return;
+    }
 
     const tickets: Record<string, number> = {};
     for (const input of ticketInputs) {
@@ -183,8 +265,10 @@
       name,
       email: byId<HTMLInputElement>("ticket-email").value,
       phone: byId<HTMLInputElement>("ticket-phone").value,
+      ...(seating ? { seating } : {}),
     };
-    remember({ event: section.dataset.event ?? "", name, summary: describe() });
+    const summary = seating ? `${describe()} at the ${formatTime(seating)} seating` : describe();
+    remember({ event: section.dataset.event ?? "", name, summary });
 
     setBusy(true);
     const timeout = new Promise<never>((_, reject) => {
@@ -203,6 +287,7 @@
         const result = (await response.json()) as CheckoutResult;
         if (!result.ok || !result.checkout_url) {
           if (result.spots_left !== undefined) applySpots(result.spots_left);
+          if (seated) applySeatings(result.seatings);
           showRefusal(result.error ?? "We couldn't start checkout.");
           if (hasStarted()) showClosed();
           setBusy(false);
