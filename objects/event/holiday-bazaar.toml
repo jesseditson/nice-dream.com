@@ -1,0 +1,14 @@
+order = 3
+title = "Xmas Eve Holiday Bazaar"
+starts = 2026-12-24T08:00:00.0
+ends = 2026-12-24T21:00:00.0
+summary = "A whole day of holiday fun: coffee cupping, a tinsel tree hat workshop, a tamalada, an N64 Mario Kart tourney, cookie boxes, gingerbread kits and lasagna for dinner."
+image_alt = "Holiday Bazaar flyer: a tamale, a cookie, a glass of coffee, Mario Kart racers and a tinsel tree hat on a bright red background"
+rsvp_url = "/holiday-bazaar"
+rsvp_label = "See the Day"
+
+[image]
+display_type = "image"
+filename = "holiday-bazaar-flyer.jpg"
+sha = "92698722ca56595972effa6fa4d3e0250edda821563efbd116e3f03090a5a4fd"
+mime = "image/jpeg"

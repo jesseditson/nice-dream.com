@@ -1,0 +1,148 @@
+{% assign bazaar = holiday_bazaar %}{% assign bazaar_day = bazaar.starts | date: '%A, %B %-d' %}{% assign happening_names = bazaar.happening | map: 'title' | join: ', ' %}{% assign page_title = bazaar.title | append: ' — Nice Dream' %}{% assign page_description = 'Christmas Eve at Nice Dream in Yucca Valley, ' | append: bazaar_day | append: ': ' | append: happening_names | append: '.' %}{% assign page_image = '/img/nice-dream-logo-og.png' %}{% if bazaar.flyer != blank %}{% assign page_image = bazaar.flyer.url %}{% endif %}{% assign orders_close = bazaar.starts %}{% if bazaar.orders_close != blank %}{% assign orders_close = bazaar.orders_close %}{% endif %}{% assign max_per_item = 10 %}{% if bazaar.max_per_item >= 1 %}{% assign max_per_item = bazaar.max_per_item | floor %}{% endif %}{%
+  layout 'theme'
+  , title: page_title
+  , page: 'holiday-bazaar'
+  , light: 'morning'
+  , description: page_description
+  , og_image: page_image
+  , stylesheet: '/css/bazaar.css'
+%}
+<svg width="0" height="0" class="bazaar-defs" aria-hidden="true">
+  <symbol id="bazaar-sparkle" viewBox="0 0 24 24"><path d="M12 0C12.8 7.6 16.4 11.2 24 12 16.4 12.8 12.8 16.4 12 24 11.2 16.4 7.6 12.8 0 12 7.6 11.2 11.2 7.6 12 0Z" /></symbol>
+</svg>
+
+<section class="bazaar-hero" data-light="morning">
+  <div class="bazaar-doodles" aria-hidden="true">
+    <svg class="bazaar-doodle bazaar-doodle--red" style="--x: 7%; --y: 18%; --size: 2.4rem;" data-depth="-0.12"><use href="#bazaar-sparkle" /></svg>
+    <svg class="bazaar-doodle bazaar-doodle--white" style="--x: 88%; --y: 14%; --size: 3.2rem;" data-depth="0.1"><use href="#bazaar-sparkle" /></svg>
+    <svg class="bazaar-doodle bazaar-doodle--green" style="--x: 80%; --y: 46%; --size: 1.6rem;" data-depth="-0.06"><use href="#bazaar-sparkle" /></svg>
+    <svg class="bazaar-doodle bazaar-doodle--white" style="--x: 14%; --y: 52%; --size: 1.4rem;" data-depth="0.14"><use href="#bazaar-sparkle" /></svg>
+    <span class="bazaar-pom" style="--x: 22%; --y: 11%; --pom: #f27ba8;" data-depth="0.08"></span>
+    <span class="bazaar-pom" style="--x: 70%; --y: 8%; --pom: #3fbfb0;" data-depth="-0.1"></span>
+    <span class="bazaar-pom" style="--x: 93%; --y: 38%; --pom: #f5c73b;" data-depth="0.05"></span>
+    <span class="bazaar-pom" style="--x: 4%; --y: 40%; --pom: #6d9cf0;" data-depth="-0.04"></span>
+  </div>
+
+  <h1 class="bazaar-title">
+    <svg class="bazaar-title__cloud" viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">
+      <path class="bazaar-cloud bazaar-cloud--green" pathLength="1" d="M40 160C10 150 10 105 50 100 45 60 95 40 130 62 150 20 215 15 245 48 270 12 345 10 370 45 395 15 470 20 480 62 520 45 575 70 560 108 595 120 595 170 555 178 565 215 510 235 475 212 450 245 380 250 355 222 325 250 255 252 235 220 205 248 140 240 128 210 90 232 35 215 48 182 20 180 15 165 40 160Z" />
+      <path class="bazaar-cloud bazaar-cloud--red" pathLength="1" d="M40 160C10 150 10 105 50 100 45 60 95 40 130 62 150 20 215 15 245 48 270 12 345 10 370 45 395 15 470 20 480 62 520 45 575 70 560 108 595 120 595 170 555 178 565 215 510 235 475 212 450 245 380 250 355 222 325 250 255 252 235 220 205 248 140 240 128 210 90 232 35 215 48 182 20 180 15 165 40 160Z" />
+      <path class="bazaar-cloud bazaar-cloud--white" pathLength="1" d="M40 160C10 150 10 105 50 100 45 60 95 40 130 62 150 20 215 15 245 48 270 12 345 10 370 45 395 15 470 20 480 62 520 45 575 70 560 108 595 120 595 170 555 178 565 215 510 235 475 212 450 245 380 250 355 222 325 250 255 252 235 220 205 248 140 240 128 210 90 232 35 215 48 182 20 180 15 165 40 160Z" />
+    </svg>
+    <span class="bazaar-title__kicker">Xmas Eve @ <span class="bazaar-title__mark">NiCE DREAM</span>:</span>
+    <span class="bazaar-title__name">{{ bazaar.title }}!</span>
+  </h1>
+
+  <p class="bazaar-when">
+    <time datetime="{{ bazaar.starts | date: '%Y-%m-%dT%H:%M' }}">{{ bazaar_day }}</time>
+    <span class="bazaar-when__hours">{{ bazaar.starts | date: '%-I%P' }} – {{ bazaar.ends | date: '%-I%P' }}</span>
+  </p>
+
+  <div class="bazaar-intro">
+    <div class="bazaar-intro__card glass reveal">
+      <div class="markdown bazaar-intro__blurb">{{ bazaar.blurb }}</div>
+      {% if bazaar.service.size > 0 %}<h2 class="eyebrow">Food &amp; drink</h2>
+      <dl class="bazaar-service">
+        {% for service in bazaar.service %}<div class="bazaar-service__row">
+          <dt>{{ service.label }}</dt>
+          <dd>{{ service.time }}</dd>
+        </div>
+        {% endfor %}
+      </dl>{% endif %}
+    </div>
+  </div>
+</section>
+
+{% if bazaar.all_day.size > 0 %}<section class="bazaar-allday" aria-label="All day" data-light="morning">
+  <div class="bazaar-doodles" aria-hidden="true">
+    <svg class="bazaar-doodle bazaar-doodle--green" style="--x: 92%; --y: 6%; --size: 2.2rem;" data-depth="0.1"><use href="#bazaar-sparkle" /></svg>
+    <span class="bazaar-pom" style="--x: 3%; --y: 70%; --pom: #b58cf0;" data-depth="0.12"></span>
+  </div>
+  <ul class="bazaar-goods" role="list">
+    {% for item in bazaar.all_day %}<li class="bazaar-good glass reveal">
+      <h3 class="bazaar-good__name">{{ item.name }}</h3>
+      {% if item.price > 0 %}<p class="bazaar-sticker">${{ item.price }}{% if item.price_note != blank or item.taxed %} <span class="bazaar-sticker__note">{{ item.price_note }}{% if item.taxed %}{% if item.price_note != blank %} {% endif %}+ tax{% endif %}</span>{% endif %}</p>{% endif %}
+      <div class="markdown">{{ item.description }}</div>
+      {% if item.name != blank and item.price > 0 %}{% assign key = 'all_day.' | append: forloop.index0 %}{% include 'bazaar_qty', key: key, name: item.name, price: item.price, taxed: item.taxed %}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% if bazaar.cookie.size > 0 %}<div class="bazaar-cookies reveal">
+    <h3 class="bazaar-cookies__title">In the cookie case</h3>
+    <ul class="bazaar-cookies__list" role="list">
+      {% for cookie in bazaar.cookie %}<li>{{ cookie.name }}</li>
+      {% endfor %}
+    </ul>
+  </div>{% endif %}
+</section>
+{% endif %}
+
+{% if bazaar.happening.size > 0 %}<section class="bazaar-day" aria-labelledby="bazaar-day-title">
+  <h2 class="section-title reveal" id="bazaar-day-title">Schedule</h2>
+  <div class="bazaar-day__track-wrap">
+    <svg class="bazaar-track" viewBox="0 0 100 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path class="bazaar-track__stripe" d="M50 0C95 90 5 160 50 250S95 410 50 500 5 660 50 750 95 910 50 1000" />
+    </svg>
+    <ol class="bazaar-schedule" role="list">
+      {% for happening in bazaar.happening %}<li class="bazaar-slot" data-light="{% if happening.light != blank %}{{ happening.light }}{% else %}golden{% endif %}">
+        <article class="bazaar-slot__card glass reveal">
+          <p class="bazaar-slot__time">{{ happening.time }}</p>
+          <h3 class="bazaar-slot__title">{{ happening.title }}{% if happening.host != blank %} <span class="bazaar-slot__host">w/ {{ happening.host }}</span>{% endif %}</h3>
+          {% if happening.price > 0 %}<p class="bazaar-sticker">${{ happening.price }}{% if happening.taxed %} <span class="bazaar-sticker__note">+ tax</span>{% endif %}</p>{% endif %}
+          <div class="markdown">{{ happening.description }}</div>
+          {% if happening.title != blank and happening.price > 0 %}{% assign key = 'happening.' | append: forloop.index0 %}{% include 'bazaar_qty', key: key, name: happening.title, price: happening.price, taxed: happening.taxed %}{% endif %}
+        </article>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% if bazaar.reserve_note != blank %}<div class="bazaar-reserve glass markdown reveal">{{ bazaar.reserve_note }}</div>{% endif %}
+</section>
+{% endif %}
+
+<p class="bazaar-closed glass" id="bazaar-closed" hidden>Online orders for the bazaar are closed &mdash; come see us on the day!</p>
+
+<div class="bazaar-cart" id="bazaar-cart" data-endpoint="/carriers/bazaar" data-close="{{ orders_close | date: '%Y-%m-%d %H:%M' }}" data-when="{{ bazaar_day }}" data-max="{{ max_per_item }}" hidden>
+  <section class="bazaar-toast" id="bazaar-toast" aria-label="Your order">
+    <div class="bazaar-toast__bar">
+      <span class="bazaar-toast__badge" id="bazaar-cart-count" aria-hidden="true">0</span>
+      <p class="bazaar-toast__summary" aria-live="polite"><span id="bazaar-cart-items"></span> <strong id="bazaar-cart-total"></strong></p>
+      <button class="bazaar-toast__go" type="button" id="bazaar-cart-toggle" aria-expanded="false" aria-controls="bazaar-checkout">Check out</button>
+    </div>
+
+    <form class="bazaar-checkout" id="bazaar-checkout" novalidate hidden>
+      <ul class="bazaar-checkout__lines" id="bazaar-checkout-lines" role="list"></ul>
+      <div class="bazaar-checkout__fields">
+        <label class="bazaar-field">
+          <span class="bazaar-field__label">Your name</span>
+          <input class="bazaar-field__input" type="text" id="bazaar-name" name="name" placeholder="First and last name" required autocomplete="name" />
+        </label>
+        <label class="bazaar-field">
+          <span class="bazaar-field__label">Email address</span>
+          <input class="bazaar-field__input" type="email" id="bazaar-email" name="email" placeholder="you@example.com" required autocomplete="email" />
+        </label>
+        <label class="bazaar-field">
+          <span class="bazaar-field__label">Mobile number</span>
+          <input class="bazaar-field__input" type="tel" id="bazaar-phone" name="phone" placeholder="(   )   -    " required autocomplete="tel" />
+        </label>
+      </div>
+      <p class="bazaar-checkout__refusal" id="bazaar-refusal" role="alert" hidden></p>
+      <p class="bazaar-checkout__error" id="bazaar-error" hidden>
+        Something went wrong &mdash; please email us at
+        <a class="nd-email" data-u="hello" data-d="nice-dream.com" href="#">hello<span>&#64;</span>nice-dream.com</a>.
+      </p>
+      <button class="bazaar-checkout__pay" type="submit">Continue to payment</button>
+      <p class="bazaar-checkout__note">You'll pay on our secure checkout, then come right back here. Pick everything up at the counter on the day.</p>
+    </form>
+  </section>
+
+  <section class="bazaar-toast bazaar-toast--thanks" id="bazaar-thanks" aria-label="Order placed" hidden>
+    <p class="bazaar-toast__thanks" id="bazaar-thanks-lead" role="status"></p>
+    <p class="bazaar-checkout__note">
+      Your receipt is on its way by email. Need to change something? Email us at
+      <a class="nd-email" data-u="hello" data-d="nice-dream.com" href="#">hello<span>&#64;</span>nice-dream.com</a>.
+    </p>
+    <button class="bazaar-toast__close" type="button" id="bazaar-thanks-close" aria-label="Close">&times;</button>
+  </section>
+</div>
+<script defer src="/js/bazaar.js"></script>

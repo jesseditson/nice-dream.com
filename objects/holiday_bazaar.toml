@@ -1,0 +1,128 @@
+title = "Holiday Bazaar"
+starts = 2026-12-24T08:00:00.0
+ends = 2026-12-24T21:00:00.0
+blurb = """
+Spend Christmas Eve with us! We're open our normal hours with a full day of holiday programming: coffee cupping, tinsel tree hats, a tamalada, and an N64 Mario Kart tourney with a milk & cookies bar, plus cookie boxes, gingerbread house kits and holiday goods all day long.
+"""
+reserve_note = """
+Spots in the workshops and the tourney are limited, so add yours to your order before the day. Questions? Email us at [hello@nice-dream.com](mailto:hello@nice-dream.com).
+"""
+
+[flyer]
+display_type = "image"
+filename = "holiday-bazaar-flyer.jpg"
+sha = "92698722ca56595972effa6fa4d3e0250edda821563efbd116e3f03090a5a4fd"
+mime = "image/jpeg"
+
+[[service]]
+label = "Coffee, pastries & ice cream"
+time = "from 8am"
+
+[[service]]
+label = "Lunch (counter service)"
+time = "11am – 3pm"
+
+[[service]]
+label = "Xmas Eve dinner (counter service)"
+time = "from 5pm"
+
+[[all_day]]
+name = "Build-Your-Own Cookie Box"
+price = 45
+price_note = "for 12"
+variant_id = "GE6NHQZXO3DJVEOJJRHRCON7"
+taxed = true
+description = "Fill a pastry box with a dozen special holiday cookies from the case, finished with holiday twine. Or grab a few at $4 each."
+
+[[all_day]]
+name = "Gingerbread House Kit"
+price = 55
+variant_id = "WNZOMJNTJ4PN2RBGUKAJYJVP"
+taxed = true
+description = """
+All you need to build your own gingerbread desert home: a square cake board, gingerbread house panels and decorative cookies, royal icing in white, green and red, sprinkles, sanding sugar, candy canes and gumdrops.
+
+Pre-orders are highly encouraged. Some kits will be available the day of.
+"""
+
+[[all_day]]
+name = "Holiday Goods"
+description = """
+**Pantry:** Furikake Chex Mix, Granola, Smoked Cardamom Chile Crisp
+
+**Goods:** Nice Dream dad caps, long-sleeve Rainbow Bubu shirts, gift cards
+"""
+
+[[cookie]]
+name = "Cultured Butter Sable"
+
+[[cookie]]
+name = "Salted Rosemary Shortbread"
+
+[[cookie]]
+name = "Cheddar Caramel Popcorn"
+
+[[cookie]]
+name = "Chocolate Cherry Ginger"
+
+[[cookie]]
+name = "Sparkly Red Velvet"
+
+[[cookie]]
+name = "Houjicha Snickerdoodle"
+
+[[cookie]]
+name = "Pink Peppercorn Marshmallow Chocolate"
+
+[[cookie]]
+name = "Chai Latte Creme Pie"
+
+[[cookie]]
+name = "Matcha Crinkle"
+
+[[cookie]]
+name = "Peppermint White Chocolate Brownie"
+
+[[cookie]]
+name = "Brown Butter Buckwheat Chocolate Chunk"
+
+[[happening]]
+time = "9 – 10am"
+title = "Coffee Cupping"
+host = "Trevor"
+description = "Taste through a variety of coffees with Trevor while we talk brewing and extraction."
+light = "morning"
+
+[[happening]]
+time = "11am – 12pm"
+title = "Tinsel Tree Hat Workshop"
+host = "Coachella Valerie"
+price = 15
+variant_id = "CRXBJMFKEEWV4SSMOMR3TZYS"
+description = "Make and decorate your own kitschy tinsel tree hat with local illustrator <a href='https://www.instagram.com/coachellavalerie/' target='_blank' rel='noopener'>@coachellavalerie</a>. Materials provided!"
+light = "midday"
+
+[[happening]]
+time = "3 – 4pm"
+title = "Tamalada"
+host = "Evelyn"
+price = 15
+variant_id = "RWPJVPLX6QJHOFBMQOMJZYVK"
+description = "Join our pastry wizard Evelyn to prepare and season masa and fillings (vegetarian and vegan options available) and practice assembling tamales. Take home your tamales to steam whenever you like, plus a Tamale Zine!"
+light = "golden"
+
+[[happening]]
+time = "5 – 8pm"
+title = "N64 Mario Kart Tourney"
+host = ""
+price = 10
+variant_id = "DXXQGZ6C2FVO36KSTBXZ7CED"
+description = "Cozy and competitive. Entry includes the milk & cookies bar and a chance to get your tab wiped."
+light = "dusk"
+
+[[happening]]
+time = "from 5pm"
+title = "Xmas Eve Dinner"
+host = ""
+description = "A special dinner menu of lasagna, salad, and milk & cookies for dessert. Counter service."
+light = "night"

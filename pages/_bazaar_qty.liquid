@@ -1,0 +1,8 @@
+<div class="bazaar-qty" data-key="{{ key }}" data-name="{{ name | escape }}" data-price="{{ price }}"{% if taxed %} data-taxed{% endif %} hidden>
+  <div class="bazaar-stepper">
+    <button class="bazaar-stepper__step" type="button" data-step="-1" aria-label="One fewer {{ name | escape }}" disabled>&minus;</button>
+    <output class="bazaar-stepper__count" aria-label="{{ name | escape }} in your order">0</output>
+    <button class="bazaar-stepper__step" type="button" data-step="1" aria-label="One more {{ name | escape }}">+</button>
+  </div>
+  <p class="bazaar-qty__left" aria-live="polite"></p>
+</div>

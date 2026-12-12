@@ -1,0 +1,21 @@
+{
+  "name": "nice-dream-bazaar-carrier",
+  "private": true,
+  "type": "module",
+  "main": "index.ts",
+  "archival": {
+    "carrier": 2,
+    "access": "public"
+  },
+  "description": "Holiday Bazaar orders, paid through the site's connected payment account.",
+  "scripts": {
+    "types": "archival-carrier-types",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@archival/carrier": "^1.10.0",
+    "@types/node": "^26.6.4",
+    "typescript": "^7.0.0"
+  }
+}

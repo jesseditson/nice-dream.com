@@ -202,6 +202,59 @@ description = "string"
 price = "number"
 variant_id = "string"
 
+# The Christmas Eve Holiday Bazaar page, /holiday-bazaar. As the schedule scrolls by, the sky moves through the day.
+# Everything on it with a price can be ordered there: carriers/bazaar and pages/holiday-bazaar.liquid both read these.
+[holiday_bazaar]
+title = "string"
+# "2026-12-24 08:00:00", in Yucca Valley time; the page shows the day and the hours from these
+starts = "date"
+ends = "date"
+# when online orders stop, in Yucca Valley time; blank stops them when the bazaar opens
+orders_close = "date"
+# the most of each thing one order can take; 10 when blank
+max_per_item = "number"
+blurb = "markdown"
+# shown under the schedule, e.g. that workshop spots are limited
+reserve_note = "markdown"
+# the flyer, used for link previews
+flyer = "image"
+
+# the day's food and drink, e.g. Lunch / 11am – 3pm
+[holiday_bazaar.service]
+label = "string"
+time = "string"
+
+# On offer all day, in order. Something with a price can be ordered online, and price is what the page shows.
+# With variant_id set, checkout charges that item variation's price in the site's connected payment account, so
+# keep the two in step; blank charges a plain line at price. spots is how many are sold online: blank for no limit.
+# taxed shows "+ tax" by the price; the tax itself is set on the item in the payment account.
+[holiday_bazaar.all_day]
+name = "string"
+price = "number"
+# follows the price, e.g. "for 12"
+price_note = "string"
+description = "markdown"
+variant_id = "string"
+spots = "number"
+taxed = "boolean"
+
+# the cookies in the case for the build-your-own cookie box
+[holiday_bazaar.cookie]
+name = "string"
+
+# The scheduled programming, in order; time is shown as written, e.g. "3 – 4pm". light is the sky the page takes
+# on while it's on screen. price, variant_id, spots and taxed work as they do for all_day.
+[holiday_bazaar.happening]
+time = "string"
+title = "string"
+host = "string"
+price = "number"
+description = "markdown"
+light = ["morning", "midday", "golden", "dusk", "night"]
+variant_id = "string"
+spots = "number"
+taxed = "boolean"
+
 # Film Studies: one film a month. Nothing renders these while no screening is scheduled; tickets to a
 # screening are sold from its event (see [event.ticket]).
 [film]
