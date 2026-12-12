@@ -17,7 +17,7 @@
  * against max_guests.
  *
  * The tickets live on the event object. Each checkout is kept in the site's
- * database with the guest's details, and each ticket is one guest: paid
+ * database with the guest's details, and each ticket but an add-on is one guest: paid
  * checkouts, and ones started in the last HOLD_MINUTES, are counted against
  * event.max_guests before a checkout starts.
  *
@@ -38,6 +38,7 @@ import {
   describeSelection,
   e164,
   findEvent,
+  guestCount,
   guestsHeld,
   isOnSale,
   localStamp,
@@ -45,7 +46,6 @@ import {
   readMenu,
   spotsLeft,
   spotsRefusal,
-  ticketCount,
 } from "./order.ts";
 import {
   type Room,
@@ -155,7 +155,7 @@ const carrier: Carrier = async (params, body, objects, site) => {
   const phone = e164(text(fields.phone));
   if (!phone) return refuse("That phone number doesn't look right.");
 
-  const guests = ticketCount(selection);
+  const guests = guestCount(menu, selection);
   let seat: { seating: string; table: string } | undefined;
   if (room) {
     const refusal = partyRefusal(guests, rules);

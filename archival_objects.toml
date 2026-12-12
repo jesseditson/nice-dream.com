@@ -63,6 +63,12 @@ hold_minutes = "number"
 date = "string"
 label = "string"
 
+# nights we're open but take no reservations, e.g. a ticketed event's night: the reservation form skips them like
+# closed_dates, but the home page doesn't list them as closed; date is YYYY-MM-DD, label is a note for staff
+[dinner.blocked_dates]
+date = "string"
+label = "string"
+
 # staff emailed a summary of every booking the form takes, from reservation@nice-dream.com
 [dinner.reservation_emails]
 email = "string"
@@ -187,6 +193,9 @@ image_alt = "string"
 # where guests RSVP instead of buying tickets here; the button is hidden while this is blank
 rsvp_url = "string"
 rsvp_label = "string"
+# dresses the event's page; "shabu" puts it on a wagyu-pink wall with steaming donabes and falling mushrooms and
+# napa cabbage. Blank for the plain page.
+theme = "string"
 # Tickets — carriers/tickets and pages/event.liquid both read these.
 # the most of each ticket one order can take
 max_per_ticket = "number"
@@ -210,6 +219,9 @@ name = "string"
 description = "string"
 price = "number"
 variant_id = "string"
+# an extra for the order rather than a guest, e.g. a bottle of sake for the table: it isn't counted as a guest,
+# and an order needs a guest ticket with it
+add_on = "boolean"
 
 # A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at
 # its time.

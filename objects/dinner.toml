@@ -52,9 +52,9 @@ label = "Thanksgiving"
 date = "2026-12-25"
 label = "Christmas"
 
-[[closed_dates]]
+[[blocked_dates]]
 date = "2026-12-31"
-label = "New Year's Eve"
+label = "New Year's Eve shabu dinner, tickets only"
 
 [[reservation_emails]]
 email = "jesse@nice-dream.com"

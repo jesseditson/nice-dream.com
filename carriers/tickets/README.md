@@ -21,6 +21,10 @@ home page and a form on its own page; one without keeps its `rsvp_url` button.
 - `max_per_ticket` — the most of each ticket one order can take (10 when blank).
 - `max_guests` — how many guests the event takes online. Every ticket is one
   guest. Blank or 0 for no limit.
+- `ticket.add_on` marks a ticket as an extra for the order, like a bottle of
+  sake for the table. It's its own line at checkout but not a guest, so it
+  doesn't count toward `max_guests` or a party's table, and an order needs a
+  guest ticket with it.
 
 Tickets are sold until the event starts.
 

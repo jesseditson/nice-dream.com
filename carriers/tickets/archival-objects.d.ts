@@ -88,6 +88,8 @@ export interface DinnerObject {
   hold_overrides: DinnerHoldOverridesObject[];
   /** days we're closed: the reservation form skips them and the home page lists the upcoming ones under the hours; date is YYYY-MM-DD, label is optional (e.g. "Thanksgiving") */
   closed_dates: DinnerClosedDatesObject[];
+  /** nights we're open but take no reservations, e.g. a ticketed event's night: the reservation form skips them like closed_dates, but the home page doesn't list them as closed; date is YYYY-MM-DD, label is a note for staff */
+  blocked_dates: DinnerBlockedDatesObject[];
   /** staff emailed a summary of every booking the form takes, from reservation@nice-dream.com */
   reservation_emails: DinnerReservationEmailsObject[];
 }
@@ -110,6 +112,13 @@ export interface DinnerHoldOverridesObject {
 // Child objects are read from their parent's file, so they have no path/order.
 /** days we're closed: the reservation form skips them and the home page lists the upcoming ones under the hours; date is YYYY-MM-DD, label is optional (e.g. "Thanksgiving") */
 export interface DinnerClosedDatesObject {
+  date: string | null;
+  label: string | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/** nights we're open but take no reservations, e.g. a ticketed event's night: the reservation form skips them like closed_dates, but the home page doesn't list them as closed; date is YYYY-MM-DD, label is a note for staff */
+export interface DinnerBlockedDatesObject {
   date: string | null;
   label: string | null;
 }
@@ -284,6 +293,11 @@ export interface EventObject {
   rsvp_url: string | null;
   rsvp_label: string | null;
   /**
+   * dresses the event's page; "shabu" puts it on a wagyu-pink wall with steaming donabes and falling mushrooms and
+   * napa cabbage. Blank for the plain page.
+   */
+  theme: string | null;
+  /**
    * Tickets — carriers/tickets and pages/event.liquid both read these.
    * the most of each ticket one order can take
    */
@@ -322,6 +336,11 @@ export interface EventTicketObject {
   description: string | null;
   price: number | null;
   variant_id: string | null;
+  /**
+   * an extra for the order rather than a guest, e.g. a bottle of sake for the table: it isn't counted as a guest,
+   * and an order needs a guest ticket with it
+   */
+  add_on: boolean | null;
 }
 
 /** A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at its time. */

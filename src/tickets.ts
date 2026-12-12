@@ -86,16 +86,20 @@
   const quantity = (input: HTMLInputElement): number =>
     Math.min(maxPerTicket, Math.max(0, Math.floor(Number(input.value) || 0)));
 
-  const ticketTotal = (): number => ticketInputs.reduce((sum, input) => sum + quantity(input), 0);
+  /** An add-on, like a bottle for the table, is a line of the order but not a guest. */
+  const isAddOn = (input: HTMLInputElement): boolean => input.dataset.addOn !== undefined;
+
+  const guestTotal = (): number =>
+    ticketInputs.reduce((sum, input) => (isAddOn(input) ? sum : sum + quantity(input)), 0);
 
   /** Most guests one order can take: the spots left, or a seated event's largest party. */
   const orderLimit = (): number | null => (seated ? partyMax : spotsLeft);
 
-  /** Trims `input` so every ticket together stays within the order's limit. */
+  /** Trims `input` so every guest ticket together stays within the order's limit. */
   const fitToSpots = (input: HTMLInputElement) => {
     const limit = orderLimit();
-    if (limit == null) return;
-    const others = ticketTotal() - quantity(input);
+    if (limit == null || isAddOn(input)) return;
+    const others = guestTotal() - quantity(input);
     input.value = String(Math.max(0, Math.min(quantity(input), limit - others)));
   };
 
@@ -118,7 +122,7 @@
 
   /** Turns off the seatings that can't seat the party as it stands, and shows the large-party notice. */
   function updateSeatings() {
-    const party = ticketTotal();
+    const party = guestTotal();
     const kind = kindFor(party);
     const largeNotice = document.getElementById("ticket-large-party");
     if (largeNotice) setVisible(largeNotice, largePartyMin > 0 && party >= largePartyMin);
@@ -165,11 +169,12 @@
       if (!input) return;
       const step = Number(button.dataset.step);
       const tooBig = document.getElementById("ticket-party-too-big");
-      if (step > 0 && seated && ticketTotal() >= partyMax) {
+      const adding = step > 0 && !isAddOn(input);
+      if (adding && seated && guestTotal() >= partyMax) {
         if (tooBig) setVisible(tooBig, true);
         return;
       }
-      if (step > 0 && spotsLeft != null && ticketTotal() >= spotsLeft) {
+      if (adding && spotsLeft != null && guestTotal() >= spotsLeft) {
         showRefusal(spotsMessage(spotsLeft));
         return;
       }
@@ -244,8 +249,8 @@
     showRefusal("");
     byId("ticket-error").style.display = "none";
 
-    if (!ticketInputs.some((input) => quantity(input) > 0)) {
-      showRefusal("Pick at least one ticket.");
+    if (!guestTotal()) {
+      showRefusal(ticketInputs.some((input) => quantity(input) > 0) ? "Add a ticket for each guest too." : "Pick at least one ticket.");
       return;
     }
     const seating = seatingRadios.find((radio) => radio.checked)?.value;
