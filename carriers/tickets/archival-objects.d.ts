@@ -291,11 +291,24 @@ export interface EventObject {
   /** how many guests the event takes online: every ticket is one guest; blank or 0 for no limit */
   max_guests: number | null;
   /**
+   * Seated events — with a [event.seating], each order is one party booked into one table at a seating,
+   * by the dinner's party sizes (dinner.max_party and large_party_min): 1–2 guests at a 2-top, 3–4 at a
+   * 4-top, 5 up to max_party at a communal table. 2-tops never combine. max_guests is ignored then.
+   * 2-tops at each seating, named T1, T2, …
+   */
+  two_tops: number | null;
+  /** 4-tops at each seating, named F1, F2, … */
+  four_tops: number | null;
+  /** communal tables at each seating, named C1, C2, … */
+  communal_tables: number | null;
+  /**
    * An event with a ticket sells them on its page. price is what the page shows. With variant_id set, checkout
    * charges the price of that item variation in the site's connected payment account, so keep the two in step;
    * blank charges a plain line at price.
    */
   ticket: EventTicketObject[];
+  /** A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at its time. */
+  seating: EventSeatingObject[];
 }
 
 // Child objects are read from their parent's file, so they have no path/order.
@@ -309,6 +322,11 @@ export interface EventTicketObject {
   description: string | null;
   price: number | null;
   variant_id: string | null;
+}
+
+/** A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at its time. */
+export interface EventSeatingObject {
+  time: string | null;
 }
 
 /**

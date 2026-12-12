@@ -103,7 +103,14 @@ export const ticketCount = (selection: Selection): number => selection.tickets.r
 /** How long a checkout that hasn't been paid yet keeps its spots. */
 export const HOLD_MINUTES = 20;
 
-export type HeldCheckout = { status: string; guests: number; createdAt: number };
+export type HeldCheckout = {
+  status: string;
+  guests: number;
+  createdAt: number;
+  /** A seated event's seating and table; null otherwise. */
+  seating?: string | null;
+  table?: string | null;
+};
 
 /** Guests with a spot: paid checkouts, and checkouts started within HOLD_MINUTES. */
 export const guestsHeld = (checkouts: HeldCheckout[], now: number = Date.now()): number =>

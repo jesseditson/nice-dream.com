@@ -6,7 +6,7 @@ Sells tickets to events. Deployed with the site and reachable at
 
 | | |
 | --- | --- |
-| `GET ?event=` | whether the event is on sale, and how many guests it can still take |
+| `GET ?event=` | whether the event is on sale, and how many guests it can still take (a seated event: each seating's free tables) |
 | `POST` | starts a checkout for an order and answers with its URL |
 
 ## Selling tickets to an event
@@ -23,6 +23,30 @@ home page and a form on its own page; one without keeps its `rsvp_url` button.
   guest. Blank or 0 for no limit.
 
 Tickets are sold until the event starts.
+
+## Seated events
+
+An event with `[[seating]]` rows (`time = "17:30"`, on the day `starts` names)
+books each order as one party at one table, like a dinner reservation
+(`tables.ts`). The tickets in the order are the party, and the guest picks a
+seating.
+
+- Party sizes come from the dinner object: up to `dinner.max_party` per order,
+  and the dinner's `large_party_notice` shows from `large_party_min` guests.
+- `two_tops`, `four_tops` and `communal_tables` are the tables at each seating,
+  named T1…, F1… and C1…. Parties of 1–2 take a 2-top, 3–4 a 4-top, and 5 up
+  to `max_party` a communal table. 2-tops never combine, and a party never
+  moves up to a bigger kind of table, so a seating is full for a party size
+  once its kind of table is gone.
+- A checkout holds its table the way it holds spots (paid, or started in the
+  last 20 minutes). The seating and table ride on the order's first line and in
+  the payment's metadata, and sit in `ticket_seats` by checkout id.
+- Each seating closes at its time; the event is on sale until the last one.
+  `max_guests` is ignored.
+
+Two guests who start checkout for the last table of a kind in the same instant
+can both get it, the same way two can both take the last spots under
+`max_guests`.
 
 ## Checkout
 
