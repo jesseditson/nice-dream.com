@@ -1,0 +1,17 @@
+order = 1
+title = "New Year's Eve Shabu-Shabu"
+starts = 2026-12-31T18:00:00.0
+summary = """
+Ring in 2027 with a shabu-shabu prix fixe at Nice Dream. You cook it yourself in a hot pot at your table: 2oz sea bream, 2oz wagyu, napa cabbage, mixed mushrooms and greens, silken tofu and fried tofu pouch, an udon course to finish, and three sauces.
+
+$80 per person. Add a bottle of sake for the table for $20 on the night.
+
+Ticketed only, and seats are limited.
+"""
+max_per_ticket = 8.0
+max_guests = 35.0
+
+[[ticket]]
+name = "Shabu-Shabu Prix Fixe"
+description = "One guest. Sea bream, wagyu, vegetables, tofu, udon course and three sauces. Drinks are extra."
+price = 80.0
