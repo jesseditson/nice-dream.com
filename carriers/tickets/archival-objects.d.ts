@@ -491,6 +491,122 @@ export interface FilmStudiesTicketObject {
   variant_id: string | null;
 }
 
+export interface OnlineOrderObject {
+  /** `<object name>/<file name>` this object was read from. */
+  path: string;
+  /** The object's `order`, or null when it is unordered. */
+  order: number | null;
+  /**
+   * Online ordering for pickup — carriers/orders and pages/order.liquid both read these. The menu, prices,
+   * options, sold out and hours all come from Square; these are the settings Square doesn't hold.
+   */
+  title: string | null;
+  blurb: string | null;
+  /** stops new orders right away: the page shows closed_message and orders are refused until it's switched back off */
+  paused: boolean | null;
+  /** what the page says while ordering is paused, or when there's no pickup time left in the days it offers */
+  closed_message: string | null;
+  /** shown at checkout, on the confirmation and in the confirmation email */
+  pickup_instructions: string | null;
+  store_policies: string | null;
+  /** minutes between pickup times */
+  slot_minutes: number | null;
+  /** the soonest a pickup can be, in minutes after the order is placed */
+  prep_minutes: number | null;
+  /** how many days ahead an order can be placed */
+  order_ahead_days: number | null;
+  /** kitchen tickets print, and orders show on the KDS, this many minutes before pickup; blank is 10 */
+  kitchen_ticket_minutes: number | null;
+  /** the tip choices, as percentages of the order before tax, e.g. "18, 20, 25" */
+  tip_percents: string | null;
+  /** the confirmation email's subject; {number} and {pickup} are filled in */
+  email_subject: string | null;
+  /** one of the site's email addresses to send the confirmation from; blank sends from the site's first address */
+  email_from: string | null;
+  /** the Square location orders are placed at and picked up from */
+  square_location_id: string | null;
+  /**
+   * the Square app the card form runs as (Developer Dashboard → the app → Application ID); blank uses the app
+   * that the dinner object's square_access_token belongs to
+   */
+  square_application_id: string | null;
+  /**
+   * the Square menus the page sells, in this order, by ID. Each menu's pickup hours are its hours in Square.
+   * name is the heading the page shows instead of Square's menu name; blank keeps Square's
+   */
+  menus: OnlineOrderMenusObject[];
+  /**
+   * what the menu shows for an item instead of Square's. square_item is the item's Square ID, or its exact name
+   * in Square. name replaces the item's name on the menu (orders, receipts and tickets keep Square's); subtitle
+   * replaces the line under it, and the item's full Square description still shows when it's opened. Blank keeps
+   * Square's
+   */
+  items: OnlineOrderItemsObject[];
+  /**
+   * settings Square doesn't hold for an option list: the label customers see, and the fewest and most they can
+   * pick. square_item_id limits a row to one item; blank applies it to every item with that list. Blank min or
+   * max keeps Square's own
+   */
+  options: OnlineOrderOptionsObject[];
+  /**
+   * days, or parts of days, with no online pickup. date is YYYY-MM-DD; from/until are 24h HH:MM, blank for the
+   * start or end of the day (until is when pickup opens again); menu is a menu's name like "Lunch", in Square
+   * or on the page, blank for every menu; label is shown on the page, e.g. "Christmas"
+   */
+  closures: OnlineOrderClosuresObject[];
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * the Square menus the page sells, in this order, by ID. Each menu's pickup hours are its hours in Square.
+ * name is the heading the page shows instead of Square's menu name; blank keeps Square's
+ */
+export interface OnlineOrderMenusObject {
+  square_menu_id: string | null;
+  name: string | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * what the menu shows for an item instead of Square's. square_item is the item's Square ID, or its exact name
+ * in Square. name replaces the item's name on the menu (orders, receipts and tickets keep Square's); subtitle
+ * replaces the line under it, and the item's full Square description still shows when it's opened. Blank keeps
+ * Square's
+ */
+export interface OnlineOrderItemsObject {
+  square_item: string | null;
+  name: string | null;
+  subtitle: string | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * settings Square doesn't hold for an option list: the label customers see, and the fewest and most they can
+ * pick. square_item_id limits a row to one item; blank applies it to every item with that list. Blank min or
+ * max keeps Square's own
+ */
+export interface OnlineOrderOptionsObject {
+  square_item_id: string | null;
+  square_option_list_id: string | null;
+  label: string | null;
+  min: number | null;
+  max: number | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * days, or parts of days, with no online pickup. date is YYYY-MM-DD; from/until are 24h HH:MM, blank for the
+ * start or end of the day (until is when pickup opens again); menu is a menu's name like "Lunch", in Square
+ * or on the page, blank for every menu; label is shown on the page, e.g. "Christmas"
+ */
+export interface OnlineOrderClosuresObject {
+  date: string | null;
+  from: string | null;
+  until: string | null;
+  menu: string | null;
+  label: string | null;
+}
+
 /** Every object in the site, keyed by name. */
 export interface ArchivalObjects {
   about: AboutObject;
@@ -524,6 +640,7 @@ export interface ArchivalObjects {
    */
   film: FilmObject[];
   film_studies: FilmStudiesObject;
+  online_order: OnlineOrderObject;
 }
 
 declare module "@archival/carrier" {
