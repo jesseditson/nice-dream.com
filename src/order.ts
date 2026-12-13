@@ -8,6 +8,7 @@
     name: string;
     label: string;
     subtitle: string;
+    card: string;
     description: string;
     image: string;
     sold_out: boolean;
@@ -281,12 +282,54 @@
     }
   };
 
+  /** Items sharing a `card` on one menu card, each with its own count, when each has one price and no options. */
+  type Pack = { name: string; items: Item[] };
+
+  const packable = (item: Item): boolean =>
+    Boolean(item.card) && item.variations.length === 1 && !item.option_groups.length;
+
+  const packPrice = (pack: Pack): string => {
+    const prices = pack.items.map((item) => item.variations[0].price_cents);
+    const low = Math.min(...prices);
+    return low === Math.max(...prices) ? money(low) : `From ${money(low)}`;
+  };
+
+  const menuCard = (
+    name: string,
+    subtitle: string,
+    price: string,
+    soldOut: boolean,
+    imageUrl: string,
+    open: () => void,
+  ): HTMLButtonElement => {
+    const button = make("button", `od-item${soldOut ? " od-item--sold-out" : ""}`);
+    button.type = "button";
+    const text = make("span", "od-item__text");
+    text.append(make("span", "od-item__name", name));
+    if (subtitle) text.append(make("span", "od-item__description", subtitle));
+    const meta = make("span", "od-item__meta");
+    meta.append(make("span", "od-item__price", price));
+    if (soldOut) meta.append(make("span", "od-tag", "Sold out"));
+    text.append(meta);
+    button.append(text);
+    if (imageUrl) {
+      const image = make("img", "od-item__image");
+      image.src = imageUrl;
+      image.alt = "";
+      image.loading = "lazy";
+      image.addEventListener("error", () => image.remove());
+      button.append(image);
+    }
+    button.addEventListener("click", open);
+    return button;
+  };
+
   const renderMenus = () => {
     const container = byId("od-menus");
     container.textContent = "";
     const menus = (data?.menus ?? []).filter((menu) => menu.groups.length);
     if (!menus.length) {
-      container.append(make("p", "od-status", "There's nothing on the menu right now."));
+      container.append(make("p", "od-status", "Online ordering not available."));
       return;
     }
     for (const menu of menus) {
@@ -296,28 +339,28 @@
       heading.append(make("h2", "od-menu__title", menu.name));
       if (menu.hours) heading.append(make("p", "od-menu__hours", `Pickup ${menu.hours}`));
       section.append(heading);
+      const entries: (Item | Pack)[] = [];
+      const packs = new Map<string, Pack>();
       for (const item of menu.groups.flatMap((group) => group.items)) {
-        const button = make("button", `od-item${item.sold_out ? " od-item--sold-out" : ""}`);
-        button.type = "button";
-        const text = make("span", "od-item__text");
-        text.append(make("span", "od-item__name", item.label));
-        const subtitle = item.subtitle || item.description;
-        if (subtitle) text.append(make("span", "od-item__description", subtitle));
-        const meta = make("span", "od-item__meta");
-        meta.append(make("span", "od-item__price", priceLabel(item)));
-        if (item.sold_out) meta.append(make("span", "od-tag", "Sold out"));
-        text.append(meta);
-        button.append(text);
-        if (item.image) {
-          const image = make("img", "od-item__image");
-          image.src = item.image;
-          image.alt = "";
-          image.loading = "lazy";
-          image.addEventListener("error", () => image.remove());
-          button.append(image);
+        const known = packable(item) ? packs.get(item.card) : undefined;
+        if (known) {
+          known.items.push(item);
+        } else if (packable(item)) {
+          const pack: Pack = { name: item.card, items: [item] };
+          packs.set(item.card, pack);
+          entries.push(pack);
+        } else {
+          entries.push(item);
         }
-        button.addEventListener("click", () => openItem(item));
-        section.append(button);
+      }
+      for (const entry of entries) {
+        section.append(
+          "items" in entry
+            ? menuCard(entry.name, "", packPrice(entry), entry.items.every((item) => item.sold_out), "", () => openPack(entry))
+            : menuCard(entry.label, entry.subtitle || entry.description, priceLabel(entry), entry.sold_out, entry.image, () =>
+                openItem(entry),
+              ),
+        );
       }
       container.append(section);
     }
@@ -333,8 +376,9 @@
 
   // ---- the item dialog --------------------------------------------------------
 
-  type Draft = { item: Item; variation: string; options: Choices; quantity: number };
+  type Draft = { item: Item; variation: string; options: Choices };
   let draft: Draft | null = null;
+  let packDraft: (Pack & { counts: Record<string, number> }) | null = null;
 
   const ruleText = (group: OptionGroup): string => {
     if (group.max != null && group.min === group.max) return `Choose ${group.min}`;
@@ -345,12 +389,34 @@
     return "Optional";
   };
 
-  const choiceRow = (name: string, price: number, soldOut: boolean): HTMLElement => {
+  const choiceRow = (name: string, price: string, soldOut: boolean): HTMLElement => {
     const text = make("span", "od-choice__text");
     text.append(make("span", "od-choice__name", name));
     if (soldOut) text.append(make("span", "od-tag", "Sold out"));
-    else if (price) text.append(make("span", "od-choice__price", `+${money(price)}`));
+    else if (price) text.append(make("span", "od-choice__price", price));
     return text;
+  };
+
+  const extra = (cents: number): string => (cents ? `+${money(cents)}` : "");
+
+  const countRow = (name: string, price: string, soldOut: boolean, start: number, set: (value: number) => number) => {
+    const row = make("div", `od-choice od-choice--count${soldOut ? " od-choice--off" : ""}`);
+    row.append(choiceRow(name, price, soldOut));
+    const stepper = make("div", "nd-stepper");
+    const minus = make("button", "nd-step", "−");
+    minus.type = "button";
+    minus.setAttribute("aria-label", `One fewer ${name}`);
+    const count = make("output", "od-choice__count", String(start));
+    const plus = make("button", "nd-step", "+");
+    plus.type = "button";
+    plus.dataset.step = "1";
+    plus.dataset.soldOut = String(soldOut);
+    plus.setAttribute("aria-label", `One more ${name}`);
+    minus.addEventListener("click", () => (count.textContent = String(set(Number(count.textContent) - 1))));
+    plus.addEventListener("click", () => (count.textContent = String(set(Number(count.textContent) + 1))));
+    stepper.append(minus, count, plus);
+    row.append(stepper);
+    return { row, plus };
   };
 
   const draftUnit = (): number => {
@@ -364,19 +430,41 @@
   };
 
   const draftLimit = (): number => {
-    if (!draft) return MAX_QUANTITY;
-    const variation = draft.item.variations.find((entry) => entry.id === draft!.variation);
-    if (variation?.stock == null) return MAX_QUANTITY;
-    return Math.max(0, Math.min(MAX_QUANTITY, variation.stock - inCart(variation.id)));
+    const variation = draft?.item.variations.find((entry) => entry.id === draft!.variation);
+    return variation ? variationLimit(variation) : MAX_QUANTITY;
+  };
+
+  const variationLimit = (variation: Variation): number =>
+    variation.stock == null ? MAX_QUANTITY : Math.max(0, Math.min(MAX_QUANTITY, variation.stock - inCart(variation.id)));
+
+  const packTotal = (): number =>
+    (packDraft?.items ?? []).reduce((sum, item) => sum + item.variations[0].price_cents * (packDraft!.counts[item.id] ?? 0), 0);
+
+  const updatePack = () => {
+    if (!packDraft) return;
+    for (const item of packDraft.items) {
+      const plus = dialog.querySelector<HTMLButtonElement>(`[data-pack-item="${item.id}"]`);
+      if (plus) plus.disabled = item.sold_out || (packDraft.counts[item.id] ?? 0) >= variationLimit(item.variations[0]);
+    }
+    const add = byId<HTMLButtonElement>("od-dialog-add");
+    const closed = !data?.open;
+    const soldOut = packDraft.items.every((item) => item.sold_out);
+    add.disabled = closed || soldOut;
+    const total = packTotal();
+    add.textContent = closed
+      ? "Online ordering is closed"
+      : soldOut
+        ? "Sold out"
+        : total
+          ? `Add to order · ${money(total, true)}`
+          : "Add to order";
+    if (byId("od-dialog-error").classList.contains("visible")) showProblem(draftProblem());
   };
 
   const updateDialog = () => {
+    if (packDraft) return updatePack();
     if (!draft) return;
-    const quantityInput = byId<HTMLInputElement>("od-dialog-quantity");
     const limit = draftLimit();
-    draft.quantity = Math.max(1, Math.min(draft.quantity, Math.max(1, limit)));
-    quantityInput.value = String(draft.quantity);
-    quantityInput.max = String(Math.max(1, limit));
 
     for (const group of draft.item.option_groups) {
       const total = groupTotal(draft.options[group.id]);
@@ -397,8 +485,9 @@
       : soldOut
         ? "Sold out"
         : draft.variation
-          ? `Add to order · ${money(draftUnit() * draft.quantity, true)}`
+          ? `Add to order · ${money(draftUnit(), true)}`
           : "Add to order";
+    if (byId("od-dialog-error").classList.contains("visible")) showProblem(draftProblem());
   };
 
   const renderChoices = () => {
@@ -443,29 +532,13 @@
 
       if (group.quantities) {
         for (const option of group.options) {
-          const row = make("div", `od-choice od-choice--count${option.sold_out ? " od-choice--off" : ""}`);
-          row.append(choiceRow(option.name, option.price_cents, option.sold_out));
-          const stepper = make("div", "nd-stepper");
-          const minus = make("button", "nd-step", "−");
-          minus.type = "button";
-          minus.setAttribute("aria-label", `One fewer ${option.name}`);
-          const count = make("output", "od-choice__count", String(picked[option.id] ?? 0));
-          const plus = make("button", "nd-step", "+");
-          plus.type = "button";
-          plus.dataset.group = group.id;
-          plus.dataset.step = "1";
-          plus.dataset.soldOut = String(option.sold_out);
-          plus.setAttribute("aria-label", `One more ${option.name}`);
-          const set = (value: number) => {
+          const { row, plus } = countRow(option.name, extra(option.price_cents), option.sold_out, picked[option.id] ?? 0, (value) => {
             picked[option.id] = Math.max(0, value);
             if (!picked[option.id]) delete picked[option.id];
-            count.textContent = String(picked[option.id] ?? 0);
             updateDialog();
-          };
-          minus.addEventListener("click", () => set((picked[option.id] ?? 0) - 1));
-          plus.addEventListener("click", () => set((picked[option.id] ?? 0) + 1));
-          stepper.append(minus, count, plus);
-          row.append(stepper);
+            return picked[option.id] ?? 0;
+          });
+          plus.dataset.group = group.id;
           field.append(row);
         }
         if (group.max != null) field.append(make("p", "nd-field-note od-choices__count"));
@@ -496,7 +569,7 @@
             }
             updateDialog();
           });
-          label.append(input, choiceRow(option.name, option.price_cents, option.sold_out));
+          label.append(input, choiceRow(option.name, extra(option.price_cents), option.sold_out));
           field.append(label);
         }
       }
@@ -504,7 +577,48 @@
     }
   };
 
+  const showDialog = (title: string, description: string, imageUrl: string) => {
+    byId("od-dialog-title").textContent = title;
+    const body = byId("od-dialog-description");
+    body.textContent = "";
+    for (const paragraph of description.split(/\n+/).filter((line) => line.trim())) {
+      body.append(make("p", "", paragraph.trim()));
+    }
+    const image = byId<HTMLImageElement>("od-dialog-image");
+    image.hidden = !imageUrl;
+    if (imageUrl) {
+      image.onerror = () => (image.hidden = true);
+      image.src = imageUrl;
+    }
+    showProblem(null);
+    updateDialog();
+    dialog.showModal();
+    byId("od-item-form").scrollTop = 0;
+  };
+
+  const openPack = (pack: Pack) => {
+    draft = null;
+    packDraft = { ...pack, counts: {} };
+    const container = byId("od-dialog-choices");
+    container.textContent = "";
+    const field = make("div", "nd-field od-choices");
+    for (const item of pack.items) {
+      const { row, plus } = countRow(item.label, money(item.variations[0].price_cents), item.sold_out, 0, (value) => {
+        const counts = packDraft!.counts;
+        counts[item.id] = Math.max(0, Math.min(value, variationLimit(item.variations[0])));
+        if (!counts[item.id]) delete counts[item.id];
+        updateDialog();
+        return counts[item.id] ?? 0;
+      });
+      plus.dataset.packItem = item.id;
+      field.append(row);
+    }
+    container.append(field);
+    showDialog(pack.name, "", "");
+  };
+
   const openItem = (item: Item) => {
+    packDraft = null;
     const defaults: Choices = {};
     for (const group of item.option_groups) {
       for (const option of group.options) {
@@ -516,31 +630,14 @@
       item,
       variation: item.variations.length === 1 || available.length === 1 ? (available[0]?.id ?? "") : "",
       options: defaults,
-      quantity: 1,
     };
 
-    byId("od-dialog-title").textContent = item.label;
-    const description = byId("od-dialog-description");
-    description.textContent = "";
-    for (const paragraph of item.description.split(/\n+/).filter((line) => line.trim())) {
-      description.append(make("p", "", paragraph.trim()));
-    }
-    const image = byId<HTMLImageElement>("od-dialog-image");
-    image.hidden = !item.image;
-    if (item.image) {
-      image.onerror = () => (image.hidden = true);
-      image.src = item.image;
-    }
-    const error = byId("od-dialog-error");
-    error.textContent = "";
-    error.classList.remove("visible");
     renderChoices();
-    updateDialog();
-    dialog.showModal();
-    byId("od-item-form").scrollTop = 0;
+    showDialog(item.label, item.description, item.image);
   };
 
   const draftProblem = (): string | null => {
+    if (packDraft) return Object.keys(packDraft.counts).length ? null : "Pick something first.";
     if (!draft) return "Pick something first.";
     if (!draft.variation) return "Choose one first.";
     for (const group of draft.item.option_groups) {
@@ -552,31 +649,40 @@
     return null;
   };
 
-  const addDraft = () => {
-    if (!draft) return;
-    const problem = draftProblem();
+  const showProblem = (problem: string | null) => {
     const error = byId("od-dialog-error");
     error.textContent = problem ?? "";
     error.classList.toggle("visible", problem != null);
-    if (problem) return;
-    const options: Choices = {};
-    for (const [listId, picked] of Object.entries(draft.options)) {
-      const kept = Object.fromEntries(Object.entries(picked).filter(([, count]) => count > 0));
-      if (Object.keys(kept).length) options[listId] = kept;
-    }
-    const line: CartLine = {
-      item: draft.item.id,
-      menu: draft.item.menu,
-      variation: draft.variation,
-      quantity: draft.quantity,
-      options,
-    };
+  };
+
+  const addLine = (line: CartLine) => {
     const same = cart.find((entry) => lineKey(entry) === lineKey(line));
     if (same) same.quantity = Math.min(MAX_QUANTITY, same.quantity + line.quantity);
     else cart.push(line);
+  };
+
+  const addDraft = () => {
+    const problem = draftProblem();
+    showProblem(problem);
+    if (problem) return;
+    if (packDraft) {
+      for (const item of packDraft.items) {
+        const quantity = packDraft.counts[item.id] ?? 0;
+        if (quantity) addLine({ item: item.id, menu: item.menu, variation: item.variations[0].id, quantity, options: {} });
+      }
+    }
+    if (draft) {
+      const options: Choices = {};
+      for (const [listId, picked] of Object.entries(draft.options)) {
+        const kept = Object.fromEntries(Object.entries(picked).filter(([, count]) => count > 0));
+        if (Object.keys(kept).length) options[listId] = kept;
+      }
+      addLine({ item: draft.item.id, menu: draft.item.menu, variation: draft.variation, quantity: 1, options });
+    }
     saveCart();
     dialog.close();
     draft = null;
+    packDraft = null;
     renderBar();
   };
 
@@ -1011,18 +1117,6 @@
   byId("od-item-form").addEventListener("submit", (event) => {
     event.preventDefault();
     addDraft();
-  });
-  dialog.querySelectorAll<HTMLButtonElement>(".od-dialog__quantity .nd-step").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!draft) return;
-      draft.quantity += Number(button.dataset.step);
-      updateDialog();
-    });
-  });
-  byId<HTMLInputElement>("od-dialog-quantity").addEventListener("change", (event) => {
-    if (!draft) return;
-    draft.quantity = Math.floor(Number((event.target as HTMLInputElement).value)) || 1;
-    updateDialog();
   });
 
   byId("od-bar-button").addEventListener("click", () => void openCheckout());

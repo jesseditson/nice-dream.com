@@ -107,7 +107,17 @@ export type Group = { id: string; name: string; items: Item[] };
 export type Menu = MenuHours & { groups: Group[] };
 
 /** A row of online_order.options: a label and limits for one list, on one item or (blank item) all of them. */
-export type OptionSetting = { itemId: string; listId: string; label: string; min: number | null; max: number | null };
+export type OptionSetting = {
+  itemId: string;
+  listId: string;
+  label: string;
+  min: number | null;
+  max: number | null;
+  hidden: boolean;
+};
+
+/** A Square item to show on a page menu that Square doesn't list it on. */
+export type Extra = { itemId: string; menuId: string };
 
 /** Everything buildMenus reads: the categories and items Square returned, and inventory where it's tracked. */
 export type Snapshot = {
@@ -118,6 +128,7 @@ export type Snapshot = {
   /** Variation id → quantity in stock; null when the counts couldn't be read. */
   counts: Map<string, number> | null;
   settings: OptionSetting[];
+  extras: Extra[];
 };
 
 export const MAX_QUANTITY = 20;
@@ -169,6 +180,8 @@ const readOptionGroup = (
   snapshot: Snapshot,
 ): (OptionGroup & { ordinal: number }) | null => {
   if (info.enabled === false || info.hidden_from_customer) return null;
+  const row = setting(snapshot.settings, itemId, info.modifier_list_id);
+  if (row?.hidden) return null;
   const list = lists.get(info.modifier_list_id);
   const data = list?.modifier_list_data;
   if (!list || !data || !atLocation(list, snapshot.locationId)) return null;
@@ -198,7 +211,6 @@ const readOptionGroup = (
   const single = data.selection_type === "SINGLE";
   const chosen = (own: number | undefined, listWide: number | undefined): number | null =>
     own != null && own >= 0 ? own : listWide != null && listWide >= 0 ? listWide : null;
-  const row = setting(snapshot.settings, itemId, list.id);
   let min = row?.min ?? chosen(info.min_selected_modifiers, data.min_selected_modifiers) ?? 0;
   let max = row?.max ?? chosen(info.max_selected_modifiers, data.max_selected_modifiers) ?? (single ? 1 : null);
   if (max != null && max < 1) max = null;
@@ -221,7 +233,43 @@ const readOptionGroup = (
   };
 };
 
-/** The menus in online_order.menus order, each with its groups and items as Square has them. */
+const readItem = (
+  item: CatalogObject,
+  menuId: string,
+  snapshot: Snapshot,
+  byId: Map<string, CatalogObject>,
+  lists: Map<string, CatalogObject>,
+): Item | null => {
+  const data = item.item_data;
+  if (!data || data.is_archived || data.ecom_visibility === "HIDDEN") return null;
+  if (!atLocation(item, snapshot.locationId)) return null;
+  const variations = (data.variations ?? [])
+    .map((variation) => readVariation(variation, snapshot))
+    .filter((variation) => variation != null)
+    .sort(byOrdinal)
+    .map(({ ordinal: _, ...variation }) => variation);
+  if (!variations.length) return null;
+  const optionGroups = (data.modifier_list_info ?? [])
+    .map((info) => readOptionGroup(info, item.id, lists, snapshot))
+    .filter((group) => group != null)
+    .sort(byOrdinal)
+    .map(({ ordinal: _, ...group }) => group);
+  return {
+    id: item.id,
+    menuId,
+    name: (data.name ?? "").trim(),
+    description: (data.description_plaintext ?? data.description ?? "").trim(),
+    imageUrl: (data.image_ids ?? []).map((id) => byId.get(id)?.image_data?.url).find(Boolean) ?? "",
+    variations,
+    optionGroups,
+    soldOut: data.ecom_visibility === "UNAVAILABLE" || variations.every((variation) => variation.soldOut),
+  };
+};
+
+/**
+ * The menus in online_order.menus order, each with its groups and items as Square has them, plus any
+ * `extras` placed on a menu, in their own group after Square's.
+ */
 export const buildMenus = (snapshot: Snapshot): Menu[] => {
   const byId = new Map(snapshot.objects.map((object) => [object.id, object]));
   const categories = snapshot.objects.filter((object) => object.type === "CATEGORY" && !object.is_deleted);
@@ -246,33 +294,9 @@ export const buildMenus = (snapshot: Snapshot): Menu[] => {
       .sort((a, b) => (a.category_data?.parent_category?.ordinal ?? 0) - (b.category_data?.parent_category?.ordinal ?? 0))
       .map((category): Group => {
         const placed = items.flatMap((item) => {
-          const data = item.item_data;
-          const place = data?.categories?.find((entry) => entry.id === category.id);
-          if (!data || !place || data.is_archived || data.ecom_visibility === "HIDDEN") return [];
-          if (!atLocation(item, snapshot.locationId)) return [];
-          const variations = (data.variations ?? [])
-            .map((variation) => readVariation(variation, snapshot))
-            .filter((variation) => variation != null)
-            .sort(byOrdinal)
-            .map(({ ordinal: _, ...variation }) => variation);
-          if (!variations.length) return [];
-          const optionGroups = (data.modifier_list_info ?? [])
-            .map((info) => readOptionGroup(info, item.id, lists, snapshot))
-            .filter((group) => group != null)
-            .sort(byOrdinal)
-            .map(({ ordinal: _, ...group }) => group);
-          const image = (data.image_ids ?? []).map((id) => byId.get(id)?.image_data?.url).find(Boolean) ?? "";
-          const entry: Item = {
-            id: item.id,
-            menuId,
-            name: (data.name ?? "").trim(),
-            description: (data.description_plaintext ?? data.description ?? "").trim(),
-            imageUrl: image,
-            variations,
-            optionGroups,
-            soldOut: data.ecom_visibility === "UNAVAILABLE" || variations.every((variation) => variation.soldOut),
-          };
-          return [{ entry, ordinal: place.ordinal ?? 0 }];
+          const place = item.item_data?.categories?.find((entry) => entry.id === category.id);
+          const entry = place ? readItem(item, menuId, snapshot, byId, lists) : null;
+          return entry ? [{ entry, ordinal: place?.ordinal ?? 0 }] : [];
         });
         return {
           id: category.id,
@@ -281,6 +305,17 @@ export const buildMenus = (snapshot: Snapshot): Menu[] => {
         };
       })
       .filter((group) => group.items.length);
+
+    const listed = new Set(groups.flatMap((group) => group.items.map((entry) => entry.id)));
+    const added = snapshot.extras.flatMap((extra) => {
+      if (extra.menuId !== menuId || listed.has(extra.itemId)) return [];
+      const object = byId.get(extra.itemId);
+      const entry = object?.type === "ITEM" ? readItem(object, menuId, snapshot, byId, lists) : null;
+      if (!entry) return [];
+      listed.add(entry.id);
+      return [entry];
+    });
+    if (added.length) groups.push({ id: `${menuId}-added`, name: "", items: added });
 
     return [{ id: menuId, name: (menu.category_data.name ?? "").trim(), periods, groups }];
   });

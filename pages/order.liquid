@@ -3,7 +3,7 @@
   , title: 'Order for Pickup — Nice Dream'
   , page: 'order'
   , light: 'midday'
-  , description: 'Order lunch and mini cakes from Nice Dream for pickup in Yucca Valley.'
+  , description: 'Order Nice Dream lunch & pastries for pickup in Yucca Valley.'
   , stylesheet: '/css/reservations.css'
 %}
 <link rel="stylesheet" type="text/css" href="/css/order.css" />
@@ -83,11 +83,10 @@
             </div>
             <p class="od-or" id="od-or" hidden><span>or pay by card</span></p>
             <div class="od-card" id="od-card"></div>
+            <p class="nd-field-error nd-refusal" id="od-refusal" role="alert"></p>
             <button class="nd-submit" type="submit" id="od-pay-button" disabled>Pay</button>
             <p class="nd-field-note od-pay-note">Payments go through Square. Square emails your receipt, and we'll email your pickup details.</p>
           </div>
-
-          <p class="nd-field-error nd-refusal" id="od-refusal" role="alert"></p>
         </form>
       </div>
     </div>
@@ -138,17 +137,9 @@
           <h2 class="od-dialog__title" id="od-dialog-title"></h2>
           <div class="od-dialog__description" id="od-dialog-description"></div>
           <div id="od-dialog-choices"></div>
-          <div class="nd-field od-dialog__quantity">
-            <span class="nd-label">How many?</span>
-            <div class="nd-stepper">
-              <button class="nd-step" type="button" data-step="-1" aria-label="One fewer">&minus;</button>
-              <input class="nd-count" id="od-dialog-quantity" type="number" min="1" max="20" step="1" value="1" inputmode="numeric" aria-label="How many" />
-              <button class="nd-step" type="button" data-step="1" aria-label="One more">+</button>
-            </div>
-          </div>
-          <p class="nd-field-error" id="od-dialog-error" role="alert"></p>
         </div>
         <div class="od-dialog__footer">
+          <p class="nd-field-error" id="od-dialog-error" role="alert"></p>
           <button class="nd-submit" type="submit" id="od-dialog-add">Add to order</button>
         </div>
       </form>

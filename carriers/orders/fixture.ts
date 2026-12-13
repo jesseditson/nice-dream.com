@@ -1,8 +1,9 @@
 /**
  * A catalog shaped like Nice Dream's in Square on 2026-12-11: a Lunch menu (bowl, onigiri, box set) and a
- * Cakes menu (mini cake), with the option lists and hours they carry there.
+ * Cakes menu (mini cake), with the option lists and hours they carry there. The à la carte sides sit on an
+ * older Lunch menu, so the page only shows them through online_order.items rows with a menu.
  */
-import type { CatalogObject, OptionSetting, Snapshot } from "./menu.ts";
+import type { CatalogObject, Extra, OptionSetting, Snapshot } from "./menu.ts";
 
 export const LOCATION = "LD5VJT9B9ADK7";
 export const LUNCH = "ZLKVIUUJ7O2ASILHBNSPBXPU";
@@ -11,7 +12,9 @@ export const BOWL = "E5243WGW2SPRQGCVLLUOMCDE";
 export const ONIGIRI = "OWCJE6JX53SBYNWCV6SKCMOO";
 export const BOX = "3YDBDG7WRZHYXST5JGZWADIG";
 export const CAKE = "QQ6G6JN6URVU4Z2UFLNIR6ZR";
-export const SIDES_ITEM = "SIDESITEM";
+export const SIDE_PICKLES = "HGBAQZSVUKN4HNNAJNSGNI3Y";
+export const SIDE_POTATO = "O2FYQ4RF6BIZIVKDBKOOQR2E";
+export const SIDE_GREENS = "CEAOY3OOBWM5GXIDMFXLOUN5";
 export const SIDES = "XOT5FDOEFABPQVIOK5AMYJPD";
 export const DIET = "SC5PFGUSLSFYK4K5EGSNHZEH";
 export const BOX_FLAVORS = "4HLS5RDQGJVQWQ3CABDMQG3F";
@@ -96,8 +99,13 @@ export const catalog = (): CatalogObject[] => [
   },
   {
     type: "CATEGORY",
-    id: "SIDES_GROUP",
-    category_data: { name: "Sides", category_type: "MENU_CATEGORY", parent_category: { id: LUNCH, ordinal: 2 } },
+    id: "OLD_LUNCH",
+    category_data: { name: "Lunch", category_type: "MENU_CATEGORY" },
+  },
+  {
+    type: "CATEGORY",
+    id: "OLD_SIDES",
+    category_data: { name: "Sides", category_type: "MENU_CATEGORY", parent_category: { id: "OLD_LUNCH", ordinal: 2 } },
   },
   {
     type: "CATEGORY",
@@ -170,17 +178,28 @@ export const catalog = (): CatalogObject[] => [
       variations: [variation("BOX_REGULAR", BOX, "Regular", 1700, 0)],
     },
   },
-  {
-    type: "ITEM",
-    id: SIDES_ITEM,
-    ...here,
-    item_data: {
-      name: "Lunch Sides",
-      categories: [{ id: "SIDES_GROUP", ordinal: 0 }],
-      modifier_list_info: [list(SIDES, { ordinal: 0 })],
-      variations: [variation("SIDES_REGULAR", SIDES_ITEM, "Regular", 0, 0)],
-    },
-  },
+  ...(
+    [
+      [SIDE_PICKLES, "Side Pickles (4 oz)", 200, "PICKLES_REGULAR"],
+      [SIDE_POTATO, "Side Potato Salad (4 oz)", 400, "POTATO_REGULAR"],
+      [SIDE_GREENS, "Side Greens (4 oz)", 400, "GREENS_REGULAR"],
+    ] as const
+  ).map(
+    ([id, name, cents, variationId], index): CatalogObject => ({
+      type: "ITEM",
+      id,
+      ...here,
+      item_data: {
+        name,
+        categories: [
+          { id: "OTHER_LUNCH", ordinal: index },
+          { id: "OLD_SIDES", ordinal: index },
+        ],
+        modifier_list_info: id === SIDE_POTATO ? [{ modifier_list_id: DINING, enabled: true, ordinal: 1 }] : [],
+        variations: [variation(variationId, id, "Regular", cents, 0)],
+      },
+    }),
+  ),
   {
     type: "ITEM",
     id: CAKE,
@@ -254,10 +273,13 @@ export const catalog = (): CatalogObject[] => [
 ];
 
 export const settings: OptionSetting[] = [
-  { itemId: BOWL, listId: SIDES, label: "Sides", min: null, max: 3 },
-  { itemId: BOX, listId: SIDES, label: "Sides", min: null, max: 3 },
-  { itemId: "", listId: DIET, label: "Vegan Sides or No Sesame", min: null, max: null },
+  { itemId: BOWL, listId: SIDES, label: "Sides", min: null, max: 3, hidden: false },
+  { itemId: BOX, listId: SIDES, label: "Sides", min: null, max: 3, hidden: false },
+  { itemId: "", listId: DIET, label: "Vegan Sides or No Sesame", min: null, max: null, hidden: false },
+  { itemId: "", listId: DINING, label: "", min: null, max: null, hidden: true },
 ];
+
+export const extras: Extra[] = [SIDE_PICKLES, SIDE_POTATO, SIDE_GREENS].map((itemId) => ({ itemId, menuId: LUNCH }));
 
 export const snapshot = (overrides: Partial<Snapshot> = {}): Snapshot => ({
   locationId: LOCATION,
@@ -265,5 +287,6 @@ export const snapshot = (overrides: Partial<Snapshot> = {}): Snapshot => ({
   objects: catalog(),
   counts: new Map(),
   settings,
+  extras,
   ...overrides,
 });

@@ -20,8 +20,10 @@ import type { OnlineOrderObject } from "./archival-objects.d.ts";
 import { confirmationEmail, sendConfirmation } from "./email.ts";
 import {
   buildMenus,
+  type CatalogObject,
   cartMenus,
   checkCart,
+  type Extra,
   lineName,
   type Item,
   type Menu,
@@ -60,7 +62,7 @@ import {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const KEY_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const REPLY_TO = "hello@nice-dream.com";
-const ADDRESS = "The pastry counter at Nice Dream, 56778 Twenty-Nine Palms Hwy, Yucca Valley";
+const ADDRESS = "The kitchen at Nice Dream, 56778 Twenty-Nine Palms Hwy, Yucca Valley";
 const ORDER_SOURCE = "nice-dream.com";
 /** How long the menu a GET answers with is reused; orders always read Square fresh. */
 const MENU_CACHE_MS = 30_000;
@@ -90,11 +92,12 @@ type Config = {
   menuIds: string[];
   menuLabels: Map<string, string>;
   itemCopy: ItemCopy[];
+  extras: { item: string; menu: string }[];
   settings: OptionSetting[];
   ticketMinutes: number;
 };
 
-type ItemCopy = { item: string; name: string; subtitle: string };
+type ItemCopy = { item: string; name: string; subtitle: string; card: string };
 
 const positive = (value: number | null | undefined, fallback: number): number =>
   value != null && Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
@@ -136,29 +139,65 @@ const readConfig = (order: OnlineOrderObject): Config => ({
     ),
   ),
   itemCopy: (order.items ?? []).flatMap((row): ItemCopy[] =>
-    text(row.square_item) ? [{ item: text(row.square_item), name: text(row.name), subtitle: text(row.subtitle) }] : [],
+    text(row.square_item)
+      ? [{ item: text(row.square_item), name: text(row.name), subtitle: text(row.subtitle), card: text(row.card) }]
+      : [],
+  ),
+  extras: (order.items ?? []).flatMap((row) =>
+    text(row.square_item) && text(row.menu) ? [{ item: text(row.square_item), menu: text(row.menu) }] : [],
   ),
   ticketMinutes: positive(order.kitchen_ticket_minutes, 10),
   settings: (order.options ?? []).flatMap((row) => {
     const listId = text(row.square_option_list_id);
     if (!listId) return [];
     const limit = (value: number | null) => (value != null && Number.isFinite(value) && value >= 0 ? Math.floor(value) : null);
-    return [{ itemId: text(row.square_item_id), listId, label: text(row.label), min: limit(row.min), max: limit(row.max) }];
+    return [
+      {
+        itemId: text(row.square_item_id),
+        listId,
+        label: text(row.label),
+        min: limit(row.min),
+        max: limit(row.max),
+        hidden: row.hidden === true,
+      },
+    ];
   }),
 });
 
 type Loaded = { menus: Menu[]; stockUnknown: boolean };
 
+const placeExtras = (config: Config, objects: CatalogObject[]): Extra[] => {
+  const squareName = (id: string) => objects.find((object) => object.id === id)?.category_data?.name ?? "";
+  return config.extras.flatMap(({ item, menu }) => {
+    const wanted = menu.toLowerCase();
+    const menuId = config.menuIds.find(
+      (id) => id === menu || [config.menuLabels.get(id) ?? "", squareName(id)].some((name) => name.trim().toLowerCase() === wanted),
+    );
+    return menuId ? [{ itemId: item, menuId }] : [];
+  });
+};
+
 let cachedMenu: { at: number; key: string; loaded: Loaded } | null = null;
 let cachedApplicationId: string | null = null;
 
 const loadMenus = async (token: string, config: Config, fresh: boolean): Promise<Loaded> => {
-  const key = JSON.stringify([config.locationId, config.menuIds, config.settings]);
+  const key = JSON.stringify([config.locationId, config.menuIds, config.settings, config.extras]);
   if (!fresh && cachedMenu && cachedMenu.key === key && Date.now() - cachedMenu.at < MENU_CACHE_MS) {
     return cachedMenu.loaded;
   }
-  const objects = await fetchCatalog(token, config.locationId, config.menuIds);
-  const base = { locationId: config.locationId, menuIds: config.menuIds, objects, settings: config.settings };
+  const objects = await fetchCatalog(
+    token,
+    config.locationId,
+    config.menuIds,
+    config.extras.map((extra) => extra.item),
+  );
+  const base = {
+    locationId: config.locationId,
+    menuIds: config.menuIds,
+    objects,
+    settings: config.settings,
+    extras: placeExtras(config, objects),
+  };
   const tracked = [
     ...new Set(
       buildMenus({ ...base, counts: null }).flatMap((menu) =>
@@ -200,6 +239,7 @@ const menuReply = (menus: Menu[], config: Config): CarrierJsonValue =>
         name: item.name,
         label: copyFor(item, config)?.name || item.name,
         subtitle: copyFor(item, config)?.subtitle ?? "",
+        card: copyFor(item, config)?.card ?? "",
         description: item.description,
         image: item.imageUrl,
         sold_out: item.soldOut,

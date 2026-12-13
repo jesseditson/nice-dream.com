@@ -539,13 +539,16 @@ export interface OnlineOrderObject {
    * what the menu shows for an item instead of Square's. square_item is the item's Square ID, or its exact name
    * in Square. name replaces the item's name on the menu (orders, receipts and tickets keep Square's); subtitle
    * replaces the line under it, and the item's full Square description still shows when it's opened. Blank keeps
-   * Square's
+   * Square's. menu puts the item on a menu Square doesn't list it on, like "Lunch" (its name in Square or on the
+   * page), after that menu's own items; it then needs square_item to be the item's Square ID. Items with the same
+   * card share one card on the menu, with that name, that opens to a count for each; an item with options or
+   * more than one price keeps its own card
    */
   items: OnlineOrderItemsObject[];
   /**
    * settings Square doesn't hold for an option list: the label customers see, and the fewest and most they can
    * pick. square_item_id limits a row to one item; blank applies it to every item with that list. Blank min or
-   * max keeps Square's own
+   * max keeps Square's own. hidden keeps the list off the page, like Dining Options where Square shows it online
    */
   options: OnlineOrderOptionsObject[];
   /**
@@ -571,19 +574,24 @@ export interface OnlineOrderMenusObject {
  * what the menu shows for an item instead of Square's. square_item is the item's Square ID, or its exact name
  * in Square. name replaces the item's name on the menu (orders, receipts and tickets keep Square's); subtitle
  * replaces the line under it, and the item's full Square description still shows when it's opened. Blank keeps
- * Square's
+ * Square's. menu puts the item on a menu Square doesn't list it on, like "Lunch" (its name in Square or on the
+ * page), after that menu's own items; it then needs square_item to be the item's Square ID. Items with the same
+ * card share one card on the menu, with that name, that opens to a count for each; an item with options or
+ * more than one price keeps its own card
  */
 export interface OnlineOrderItemsObject {
   square_item: string | null;
   name: string | null;
   subtitle: string | null;
+  menu: string | null;
+  card: string | null;
 }
 
 // Child objects are read from their parent's file, so they have no path/order.
 /**
  * settings Square doesn't hold for an option list: the label customers see, and the fewest and most they can
  * pick. square_item_id limits a row to one item; blank applies it to every item with that list. Blank min or
- * max keeps Square's own
+ * max keeps Square's own. hidden keeps the list off the page, like Dining Options where Square shows it online
  */
 export interface OnlineOrderOptionsObject {
   square_item_id: string | null;
@@ -591,6 +599,7 @@ export interface OnlineOrderOptionsObject {
   label: string | null;
   min: number | null;
   max: number | null;
+  hidden: boolean | null;
 }
 
 // Child objects are read from their parent's file, so they have no path/order.

@@ -53,11 +53,12 @@ const square = async <T>(
   return JSON.parse(text) as T;
 };
 
-/** The categories, items, option lists, images and hours behind `menuIds`, as Square has them now. */
+/** The categories, items, option lists, images and hours behind `menuIds` and `itemIds`, as Square has them now. */
 export const fetchCatalog = async (
   accessToken: string,
   locationId: string,
   menuIds: string[],
+  extraItemIds: string[] = [],
   fetcher: SquareFetch = fetch,
 ): Promise<CatalogObject[]> => {
   const categories: CatalogObject[] = [];
@@ -99,7 +100,7 @@ export const fetchCatalog = async (
     accessToken,
     "POST",
     "/v2/catalog/batch-retrieve",
-    { object_ids: [...new Set([...menuIds, ...itemIds])], include_related_objects: true },
+    { object_ids: [...new Set([...menuIds, ...itemIds, ...extraItemIds])], include_related_objects: true },
     fetcher,
   );
 

@@ -353,21 +353,27 @@ name = "string"
 # what the menu shows for an item instead of Square's. square_item is the item's Square ID, or its exact name
 # in Square. name replaces the item's name on the menu (orders, receipts and tickets keep Square's); subtitle
 # replaces the line under it, and the item's full Square description still shows when it's opened. Blank keeps
-# Square's
+# Square's. menu puts the item on a menu Square doesn't list it on, like "Lunch" (its name in Square or on the
+# page), after that menu's own items; it then needs square_item to be the item's Square ID. Items with the same
+# card share one card on the menu, with that name, that opens to a count for each; an item with options or
+# more than one price keeps its own card
 [online_order.items]
 square_item = "string"
 name = "string"
 subtitle = "string"
+menu = "string"
+card = "string"
 
 # settings Square doesn't hold for an option list: the label customers see, and the fewest and most they can
 # pick. square_item_id limits a row to one item; blank applies it to every item with that list. Blank min or
-# max keeps Square's own
+# max keeps Square's own. hidden keeps the list off the page, like Dining Options where Square shows it online
 [online_order.options]
 square_item_id = "string"
 square_option_list_id = "string"
 label = "string"
 min = "number"
 max = "number"
+hidden = "boolean"
 
 # days, or parts of days, with no online pickup. date is YYYY-MM-DD; from/until are 24h HH:MM, blank for the
 # start or end of the day (until is when pickup opens again); menu is a menu's name like "Lunch", in Square

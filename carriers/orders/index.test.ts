@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import type { OnlineOrderObject } from "./archival-objects.d.ts";
 import { fakeSquare } from "./fake-square.ts";
-import { BOWL, CAKE, CAKES, LUNCH, SIDES, catalog } from "./fixture.ts";
+import { BOWL, CAKE, CAKES, LUNCH, SIDE_PICKLES, SIDE_POTATO, SIDES, catalog } from "./fixture.ts";
 import carrier from "./index.ts";
 
 const realFetch = globalThis.fetch;
@@ -17,7 +17,7 @@ const onlineOrder = (extra: Partial<OnlineOrderObject> = {}): OnlineOrderObject 
   blurb: "",
   paused: false,
   closed_message: "Closed for the holidays, back Thursday!",
-  pickup_instructions: "Grab your order at the pastry counter.",
+  pickup_instructions: "Grab your order from the kitchen.",
   store_policies: "",
   slot_minutes: 15,
   prep_minutes: 15,
@@ -29,8 +29,11 @@ const onlineOrder = (extra: Partial<OnlineOrderObject> = {}): OnlineOrderObject 
   square_location_id: "LD5VJT9B9ADK7",
   square_application_id: "",
   menus: [{ square_menu_id: LUNCH, name: "" }, { square_menu_id: CAKES, name: "Pastries" }],
-  items: [{ square_item: BOWL, name: "", subtitle: "Comes with 3 market sides" }, { square_item: "Lunch Sides", name: "Add Lunch Sides", subtitle: "" }],
-  options: [{ square_item_id: BOWL, square_option_list_id: SIDES, label: "Sides", min: null, max: 3 }],
+  items: [
+    { square_item: BOWL, name: "", subtitle: "Comes with 3 market sides", menu: "", card: "" },
+    { square_item: SIDE_PICKLES, name: "Pickles", subtitle: "", menu: "lunch", card: "Add Lunch Sides" },
+  ],
+  options: [{ square_item_id: BOWL, square_option_list_id: SIDES, label: "Sides", min: null, max: 3, hidden: false }],
   closures: [],
   ...extra,
 });
@@ -90,8 +93,10 @@ test("GET answers with the menu, pickup times, tips and what the card form needs
   const lunchItems = reply.menus[0].groups.flatMap((group: { items: unknown[] }) => group.items);
   const bowl = lunchItems.find((item: { id: string }) => item.id === BOWL);
   assert.deepEqual([bowl.name, bowl.label, bowl.subtitle], ["Lunch Bowl", "Lunch Bowl", "Comes with 3 market sides"]);
-  const sides = lunchItems.find((item: { name: string }) => item.name === "Lunch Sides");
-  assert.deepEqual([sides.label, sides.subtitle], ["Add Lunch Sides", ""]);
+  const pickles = lunchItems.find((item: { id: string }) => item.id === SIDE_PICKLES);
+  assert.deepEqual([pickles.name, pickles.label, pickles.menu, pickles.card], ["Side Pickles (4 oz)", "Pickles", LUNCH, "Add Lunch Sides"]);
+  assert.equal(bowl.card, "");
+  assert.equal(lunchItems.some((item: { id: string }) => item.id === SIDE_POTATO), false);
   assert.deepEqual(reply.tips, [18, 20, 25]);
   assert.deepEqual(reply.payments, { application_id: "sq0idp-fake-application", location_id: "LD5VJT9B9ADK7" });
   assert.ok(reply.pickup.length >= 3);
@@ -133,7 +138,7 @@ test("paying creates a pickup order, charges it with the tip on the payment, and
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, "ren@example.com");
   assert.match(sent[0].subject, new RegExp(`order ${reply.confirmation.number}`));
-  assert.match(sent[0].text ?? "", /Grab your order at the pastry counter\./);
+  assert.match(sent[0].text ?? "", /Grab your order from the kitchen\./);
 });
 
 test("a declined card cancels the order and says why", async () => {

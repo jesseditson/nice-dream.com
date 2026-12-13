@@ -240,32 +240,6 @@
   color: var(--cream);
 }
 
-.nd-count {
-  width: 2.4rem;
-  height: 2.5rem;
-  border: 0;
-  border-inline: 0.0625rem solid var(--line);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: 1rem;
-  font-weight: 500;
-  text-align: center;
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.nd-count::-webkit-outer-spin-button,
-.nd-count::-webkit-inner-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
-}
-
-.nd-count:focus {
-  outline: 0.125rem solid var(--ink);
-  outline-offset: -0.125rem;
-}
-
 /* ── Item dialog ─────────────────────────────────────────────────────────── */
 
 .od-dialog {
@@ -304,7 +278,7 @@
   width: 2.4rem;
   height: 2.4rem;
   margin: 0.75rem 0.75rem -3.15rem 0;
-  border: 0.0625rem solid var(--line);
+  border: 0;
   border-radius: 50%;
   background: var(--glass-strong);
   -webkit-backdrop-filter: blur(0.6rem);
@@ -346,22 +320,15 @@
   margin-top: 0.5rem;
 }
 
-.od-dialog__quantity {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.od-dialog__quantity .nd-label {
-  margin: 0;
-}
-
 .od-dialog__footer {
   position: sticky;
   bottom: 0;
   padding: 0.75rem clamp(1.25rem, 5vw, 2rem) 1.25rem;
   background: linear-gradient(to bottom, rgb(255 252 243 / 0), var(--cream) 0.75rem);
+}
+
+.od-dialog__footer .nd-field-error {
+  margin: 0 0 0.6rem;
 }
 
 .od-dialog__footer .nd-submit {

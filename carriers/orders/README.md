@@ -1,7 +1,7 @@
 # carriers/orders
 
 Backs the online ordering page at `/order`: lunch and mini cakes for pickup at
-the pastry counter. Deployed with the site and reachable at `/carriers/orders`.
+the kitchen. Deployed with the site and reachable at `/carriers/orders`.
 
 | | |
 | --- | --- |
@@ -16,10 +16,12 @@ menu is hard-coded:
 
 - **Menus** are Square menus (`MENU_CATEGORY`), listed by id under
   `[[menus]]`. Their child categories are the groups on the page, in Square's
-  order, and the items in each group are the items on the page.
+  order, and the items in each group are the items on the page. An `[[items]]`
+  row with a `menu` adds an item Square doesn't list on that menu.
 - **Prices** are each variation's price at the location.
 - **Options** are each item's modifier lists. A list that is hidden from
-  customers (Dining Options) is skipped, and so is a modifier hidden online.
+  customers, or that an `[[options]]` row marks `hidden`, is skipped, and so is
+  a modifier hidden online.
 - **Sold out** is the location's sold-out switch on a variation or modifier,
   or an item marked unavailable on the online store.
 - **Stock** is Square's inventory count, for variations with inventory
@@ -41,13 +43,21 @@ The `online_order` object (`objects/online_order.toml`; field notes in
   the line under an item on the menu, instead of Square's. An item row names
   the item by Square ID or by its exact Square name. Orders, receipts and
   kitchen tickets keep Square's names, and an opened item still shows its full
-  Square description.
+  Square description. A row's `menu` (a menu's name in Square or on the page)
+  also puts the item on that menu, after its own items; the row then has to
+  name the item by Square ID. The à la carte sides (Side Pickles, Side Potato
+  Salad, Side Greens) reach Lunch this way, since Square only has them on an
+  older Lunch menu. Rows with the same `card` share one menu card ("Add Lunch
+  Sides") that opens to a −/+ count for each item; each item still goes on the
+  order as its own line. An item with options or several prices keeps its own
+  card.
 - `[[closures]]` — a whole day (blank `from`/`until`) or part of one, for one
   menu or all of them.
 - `[[options]]` — limits Square can't express, like at most three sides on a
   bowl, and a customer-facing name for a list (the "Dietary Modifier" list
   shows as "Vegan Sides or No Sesame"). A blank `square_item_id` applies the
-  row to every item with that list.
+  row to every item with that list. `hidden` keeps a list off the page: Dining
+  Options is attached to Side Potato Salad without Square's hidden flag.
 - `slot_minutes`, `prep_minutes`, `order_ahead_days`, `tip_percents`.
 - `kitchen_ticket_minutes` — sent as the pickup's prep time. Square holds a
   scheduled order until pickup minus this, then prints its tickets and shows it

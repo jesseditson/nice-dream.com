@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BOWL, BOX, BOX_FLAVORS, CAKE, CAKES, DIET, LUNCH, ONIGIRI, SIDES, SIDES_ITEM, snapshot } from "./fixture.ts";
+import { BOWL, BOX, BOX_FLAVORS, CAKE, CAKES, DIET, LUNCH, ONIGIRI, SIDE_PICKLES, SIDE_POTATO, SIDES, snapshot } from "./fixture.ts";
 import { buildMenus, checkCart, type Item, orderLineItems, optionsSummary } from "./menu.ts";
 
 const menus = buildMenus(snapshot());
@@ -19,7 +19,13 @@ test("reads the menus in order, with their groups, items and Square hours", () =
   assert.deepEqual(
     menus.map((menu) => [menu.name, menu.groups.map((group) => [group.name, group.items.map((entry) => entry.name)])]),
     [
-      ["Lunch", [["Bowls", ["Lunch Bowl", "Onigiri", "Onigiri Box Set"]], ["Sides", ["Lunch Sides"]]]],
+      [
+        "Lunch",
+        [
+          ["Bowls", ["Lunch Bowl", "Onigiri", "Onigiri Box Set"]],
+          ["", ["Side Pickles (4 oz)", "Side Potato Salad (4 oz)", "Side Greens (4 oz)"]],
+        ],
+      ],
       ["Cakes", [["Mini Cakes", ["Mini Cake"]]]],
     ],
   );
@@ -44,11 +50,20 @@ test("takes the side limit from online_order.options and the defaults from Squar
   assert.deepEqual([diet.min, diet.max, diet.quantities], [0, 1, false]);
 });
 
-test("a list without a limit row keeps Square's limits, so lunch sides on their own have no cap", () => {
-  const sides = item(SIDES_ITEM).optionGroups[0];
-  assert.equal(sides.name, "Lunch Sides");
-  assert.equal(sides.max, null);
-  assert.ok("lines" in checkCart(menus, [{ item: SIDES_ITEM, menu: LUNCH, variation: "SIDES_REGULAR", quantity: 1, options: { [SIDES]: { POTATO: 5, PICKLE: 2 } } }]));
+test("puts items on a menu Square doesn't list them on, once each, after the menu's own", () => {
+  assert.deepEqual([item(SIDE_POTATO).menuId, item(SIDE_POTATO).variations[0].priceCents], [LUNCH, 400]);
+  assert.ok("lines" in checkCart(menus, [{ item: SIDE_PICKLES, menu: LUNCH, variation: "PICKLES_REGULAR", quantity: 5, options: {} }]));
+  const lunchIds = (extras: { itemId: string; menuId: string }[]) =>
+    buildMenus(snapshot({ extras }))[0].groups.flatMap((group) => group.items.map((entry) => entry.id));
+  assert.equal(lunchIds([]).includes(SIDE_PICKLES), false);
+  assert.equal(lunchIds([{ itemId: BOWL, menuId: LUNCH }]).filter((id) => id === BOWL).length, 1);
+});
+
+test("a hidden option row keeps a list off the page, so Dining Options on the potato salad never shows", () => {
+  assert.deepEqual(item(SIDE_POTATO).optionGroups, []);
+  const shown = buildMenus(snapshot({ settings: [] }));
+  const potato = shown[0].groups.flatMap((group) => group.items).find((entry) => entry.id === SIDE_POTATO)!;
+  assert.deepEqual(potato.optionGroups.map((group) => group.name), ["Dining Options"]);
 });
 
 test("marks sold out variations and options, and drops options hidden online", () => {

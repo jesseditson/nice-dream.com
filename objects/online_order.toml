@@ -1,16 +1,14 @@
 title = "Order for Pickup"
 blurb = """
-Order lunch and mini cakes ahead, then grab them at the pastry counter. Online orders run Thursday through Sunday: lunch pickup is 11:15am to 2:30pm, and mini cakes are 8am to 7pm.
+Order online to skip the line! Online orders are available Thursday through Sunday: lunch pickup is 11:15am to 2:30pm, and mini cakes are 8am to 7pm.
 """
 paused = false
 closed_message = "Online ordering is closed right now. Come see us at the counter!"
-pickup_instructions = "Grab your order at the pastry counter. Need to change something? Text us at (760) 239-7919 and we'll take care of it. We don't send texts when your order is ready, so just swing by at your pickup time."
+pickup_instructions = "Grab your order from the kitchen. Need to change something? Text us at (760) 239-7919 and we'll take care of it."
 store_policies = """
-Pickup only at Nice Dream, 56778 Twenty-Nine Palms Hwy, Yucca Valley. Grab your order at the pastry counter. Online orders run Thursday through Sunday. Lunch pickup is 11:15am to 2:30pm and mini cakes are 8am to 7pm. You can order up to 7 days ahead.
+Pickup only at Nice Dream, 56778 Twenty-Nine Palms Hwy, Yucca Valley. Grab your order from the kitchen. Online orders run Thursday through Sunday. Lunch pickup is 11:15am to 2:30pm and mini cakes are 8am to 7pm. You can order up to 7 days ahead.
 
-Need to change something? Text us at (760) 239-7919. We can't take changes by phone. Cancel at least 24 hours before pickup for a full refund. After that we may have already made your order, so we can't refund it.
-
-We don't text when your order is ready, so just swing by at your pickup time. We hold orders until close that day.
+Need to change something? Text us at (760) 239-7919. Cancel at least 24 hours before pickup for a full refund. After that we may have already made your order, so we can't refund it.
 
 We cook with tamari instead of soy sauce, so our lunch is naturally gluten free. Allergens are listed with each item. Our kitchen handles sesame, soy, fish, eggs, dairy and nuts, so we can't promise anything is free from cross contact. Our fish is wild, so bones may be present.
 """
@@ -47,9 +45,25 @@ name = ""
 subtitle = "Choose two onigiri. Comes with 3 market sides"
 
 [[items]]
-square_item = "Lunch Sides"
-name = "Add Lunch Sides"
+square_item = "HGBAQZSVUKN4HNNAJNSGNI3Y"
+name = ""
 subtitle = ""
+menu = "Lunch"
+card = "Add Lunch Sides"
+
+[[items]]
+square_item = "O2FYQ4RF6BIZIVKDBKOOQR2E"
+name = ""
+subtitle = ""
+menu = "Lunch"
+card = "Add Lunch Sides"
+
+[[items]]
+square_item = "CEAOY3OOBWM5GXIDMFXLOUN5"
+name = ""
+subtitle = ""
+menu = "Lunch"
+card = "Add Lunch Sides"
 
 [[options]]
 square_item_id = "E5243WGW2SPRQGCVLLUOMCDE"
@@ -72,3 +86,9 @@ label = "Vegan Sides or No Sesame"
 square_item_id = ""
 square_option_list_id = "4HLS5RDQGJVQWQ3CABDMQG3F"
 label = "Onigiri"
+
+[[options]]
+square_item_id = ""
+square_option_list_id = "R4LDLN4A7FWQVRLD7UTGXRYA"
+label = ""
+hidden = true
