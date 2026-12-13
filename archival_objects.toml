@@ -63,12 +63,6 @@ hold_minutes = "number"
 date = "string"
 label = "string"
 
-# nights we're open but take no reservations, e.g. a ticketed event's night: the reservation form skips them like
-# closed_dates, but the home page doesn't list them as closed; date is YYYY-MM-DD, label is a note for staff
-[dinner.blocked_dates]
-date = "string"
-label = "string"
-
 # staff emailed a summary of every booking the form takes, from reservation@nice-dream.com
 [dinner.reservation_emails]
 email = "string"

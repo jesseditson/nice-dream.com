@@ -31,7 +31,7 @@ export type Rules = {
   largePartyMin: number;
   /** First and last seating as minutes past midnight, by weekday (0 = Sunday). */
   seatings: Map<number, { first: number; last: number }>;
-  /** `YYYY-MM-DD` dates that take no reservations, whatever `seatings` says: closed_dates and blocked_dates. */
+  /** `YYYY-MM-DD` dates we're closed, whatever `seatings` says. */
   closedDates: Set<string>;
 };
 
@@ -523,7 +523,6 @@ type DinnerConfig = {
   seatings: { days: string | null; first: string | null; last: string | null }[];
   hold_overrides?: { parties: string | null; hold_minutes: number | null }[];
   closed_dates?: { date: string | null }[];
-  blocked_dates?: { date: string | null }[];
 };
 
 /** `"1-2"` → 1..2, `"5"` → 5..5, `"6+"` → 6 and up. */
@@ -555,9 +554,7 @@ export const readRules = (dinner: DinnerConfig): Rules => {
     }
   }
   const closedDates = new Set(
-    [...(dinner.closed_dates ?? []), ...(dinner.blocked_dates ?? [])]
-      .map((closed) => (closed.date ?? "").trim())
-      .filter(isIsoDate),
+    (dinner.closed_dates ?? []).map((closed) => (closed.date ?? "").trim()).filter(isIsoDate),
   );
   const twoTops = whole(dinner.two_tops, 10);
   const communalTables = whole(dinner.communal_tables, 2);

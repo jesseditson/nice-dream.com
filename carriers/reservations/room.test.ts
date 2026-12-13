@@ -858,11 +858,4 @@ describe("closed dates", () => {
     assert.equal(servingNow("2026-10-09", at("18:00"), closed), false);
     assert.equal(servingNow(THURSDAY, at("18:00"), closed), true);
   });
-
-  test("a blocked night is skipped like a closed one", () => {
-    const blocked = room({ closed_dates: [{ date: "2026-10-09" }], blocked_dates: [{ date: "2026-10-10" }] });
-    assert.deepEqual([...blocked.closedDates].sort(), ["2026-10-09", "2026-10-10"]);
-    assert.ok(!serviceDates(WEDNESDAY, 0, blocked).includes("2026-10-10"));
-    assert.equal(servingNow("2026-10-10", at("18:00"), blocked), false);
-  });
 });

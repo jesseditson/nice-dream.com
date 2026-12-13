@@ -88,8 +88,6 @@ export interface DinnerObject {
   hold_overrides: DinnerHoldOverridesObject[];
   /** days we're closed: the reservation form skips them and the home page lists the upcoming ones under the hours; date is YYYY-MM-DD, label is optional (e.g. "Thanksgiving") */
   closed_dates: DinnerClosedDatesObject[];
-  /** nights we're open but take no reservations, e.g. a ticketed event's night: the reservation form skips them like closed_dates, but the home page doesn't list them as closed; date is YYYY-MM-DD, label is a note for staff */
-  blocked_dates: DinnerBlockedDatesObject[];
   /** staff emailed a summary of every booking the form takes, from reservation@nice-dream.com */
   reservation_emails: DinnerReservationEmailsObject[];
 }
@@ -112,13 +110,6 @@ export interface DinnerHoldOverridesObject {
 // Child objects are read from their parent's file, so they have no path/order.
 /** days we're closed: the reservation form skips them and the home page lists the upcoming ones under the hours; date is YYYY-MM-DD, label is optional (e.g. "Thanksgiving") */
 export interface DinnerClosedDatesObject {
-  date: string | null;
-  label: string | null;
-}
-
-// Child objects are read from their parent's file, so they have no path/order.
-/** nights we're open but take no reservations, e.g. a ticketed event's night: the reservation form skips them like closed_dates, but the home page doesn't list them as closed; date is YYYY-MM-DD, label is a note for staff */
-export interface DinnerBlockedDatesObject {
   date: string | null;
   label: string | null;
 }
