@@ -2,7 +2,7 @@ title = "Holiday Bazaar"
 starts = 2026-12-24T08:00:00.0
 ends = 2026-12-24T21:00:00.0
 blurb = """
-Spend Christmas Eve with us! We're open our normal hours with a full day of holiday programming: coffee cupping, tinsel tree hats, a tamalada, and an N64 Mario Kart tourney with a milk & cookies bar, plus cookie boxes, gingerbread house kits and holiday goods all day long.
+Spend Christmas Eve with us! We're open our normal hours with a full day of holiday programming: tinsel tree hats, coffee cupping, a tamalada, and an N64 Mario Kart tourney with a milk & cookies bar, plus cookie boxes and holiday goods all day long.
 """
 reserve_note = """
 Spots in the workshops and the tourney are limited, so add yours to your order before the day. Questions? Email us at [hello@nice-dream.com](mailto:hello@nice-dream.com).
@@ -35,63 +35,39 @@ taxed = true
 description = "Fill a pastry box with a dozen special holiday cookies from the case, finished with holiday twine. Or grab a few at $4 each."
 
 [[all_day]]
-name = "Gingerbread House Kit"
-price = 55
-variant_id = "WNZOMJNTJ4PN2RBGUKAJYJVP"
-taxed = true
-description = """
-All you need to build your own gingerbread desert home: a square cake board, gingerbread house panels and decorative cookies, royal icing in white, green and red, sprinkles, sanding sugar, candy canes and gumdrops.
-
-Pre-orders are highly encouraged. Some kits will be available the day of.
-"""
-
-[[all_day]]
 name = "Holiday Goods"
 description = """
-**Pantry:** Furikake Chex Mix, Granola, Smoked Cardamom Chile Crisp
+**Pantry:** Furikake Chex Mix, Smoked Cardamom Chile Crisp, Kettl tea bag boxes, Kettl matcha, Moka Origins chocolate bars
 
-**Goods:** Nice Dream dad caps, long-sleeve Rainbow Bubu shirts, gift cards
+**Goods:** Nice Dream dad caps, long-sleeve Rainbow Bubu shirts, short-sleeve Crudo Splat tees, Karen the Weenie Dog bucket hats, ceramic matcha bowls, gift cards
 """
 
 [[cookie]]
-name = "Cultured Butter Sable"
+name = "Granola Shortbread (GF)"
 
 [[cookie]]
-name = "Salted Rosemary Shortbread"
+name = "Salted Rosemary Shortbread (V)"
 
 [[cookie]]
-name = "Cheddar Caramel Popcorn"
+name = "Macaroons (GF)"
 
 [[cookie]]
-name = "Chocolate Cherry Ginger"
+name = "Pecan Snowball Cookies (GF)"
 
 [[cookie]]
-name = "Sparkly Red Velvet"
+name = "Iced Gingerbread"
 
 [[cookie]]
-name = "Houjicha Snickerdoodle"
+name = "Matcha Wreath Cookies"
 
 [[cookie]]
-name = "Pink Peppercorn Marshmallow Chocolate"
+name = "Furikake Rice Krispie Treat (V)"
 
 [[cookie]]
-name = "Chai Latte Creme Pie"
+name = "Sweet Potato Snickerdoodle (V)"
 
 [[cookie]]
-name = "Matcha Crinkle"
-
-[[cookie]]
-name = "Peppermint White Chocolate Brownie"
-
-[[cookie]]
-name = "Brown Butter Buckwheat Chocolate Chunk"
-
-[[happening]]
-time = "9 – 10am"
-title = "Coffee Cupping"
-host = "Trevor"
-description = "Taste through a variety of coffees with Trevor while we talk brewing and extraction."
-light = "morning"
+name = "Brown Butter Buckwheat Chocolate Chunk Cookie"
 
 [[happening]]
 time = "11am – 12pm"
@@ -100,6 +76,13 @@ host = "Coachella Valerie"
 price = 15
 variant_id = "CRXBJMFKEEWV4SSMOMR3TZYS"
 description = "Make and decorate your own kitschy tinsel tree hat with local illustrator <a href='https://www.instagram.com/coachellavalerie/' target='_blank' rel='noopener'>@coachellavalerie</a>. Materials provided!"
+light = "midday"
+
+[[happening]]
+time = "1 – 2pm"
+title = "Coffee Cupping"
+host = "Trevor"
+description = "Taste through a variety of coffees with Trevor while we talk brewing and extraction."
 light = "midday"
 
 [[happening]]
