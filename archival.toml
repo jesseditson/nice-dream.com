@@ -4,6 +4,7 @@ prebuild = [
     "npm ci",
     "npm run build",
 ]
+archival_global_hash = "d32ec3cdc775da6a"
 
 [metadata]
 source_template_ref = "heads/minimal"
