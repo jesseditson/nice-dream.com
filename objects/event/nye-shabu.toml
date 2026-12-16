@@ -23,6 +23,11 @@ name = "Shabu-Shabu Prix Fixe"
 price = 80.0
 
 [[ticket]]
+name = "Vegan Shabu-Shabu Prix Fixe"
+description = "Seasonal farmers market veggies and udon — all to be cooked at the table in a donabe of bubbling broth. Price is per diner."
+price = 65.0
+
+[[ticket]]
 name = "Sake Bottle"
 description = "A bottle of sake for your table to share."
 price = 20.0
