@@ -1,0 +1,68 @@
+order = 2
+title = "Freddy Retrograde's Queer New Year"
+draft = true
+starts = 2027-01-02T20:00:00.0
+ends = 2027-01-02T22:15:00.0
+summary = """
+Freddy Retrograde hosts a Queer New Year at Nice Dream, with Drag Kings, the Cactus Wine Experience and DJ Mella Tarantella.
+
+DJ Mella Tarantella spins from 7:30, the show starts at 8, and we wrap up by 10:15.
+
+Want a table up front? Reserve one of five VIP tables."""
+image_alt = "Freddy Retrograde's Queer New Year poster: Freddy in a yellow jacket, mustache and NYE headband beside a disco ball listing Drag Kings, Cactus Wine Experience and DJ Mella Tarantella. January 2, Nice Dream, 8:00."
+theme = "ball-drop"
+max_guests = 5.0
+seating = []
+
+[image]
+display_type = "image"
+filename = "queer-new-year-poster.jpg"
+sha = "9eb261b98814e4ca7ce90b0d15c001d09059d5657df4268ef8d1a3978f74aaeb"
+mime = "image/jpeg"
+name = "queer-new-year-poster.jpg"
+
+[[ticket]]
+description = "A reserved table up front for the show."
+name = "VIP Table"
+price = 50.0
+
+[[performer]]
+name = "Freddy Retrograde"
+photo_alt = "Freddy Retrograde in a mustache and a silver studded catsuit, hoisted overhead by two friends on a tinsel stage, one arm raised"
+role = "Host"
+
+[performer.photo]
+display_type = "image"
+filename = "freddy-retrograde-pride-ball.jpg"
+sha = "6034fa804f6664c9fd87bc62b849be08de4c9573769d8417fec00c234085c865"
+mime = "image/jpeg"
+name = "freddy-retrograde-pride-ball.jpg"
+
+[[performer]]
+name = "Drag Kings"
+
+[[performer]]
+link = "https://instagram.com/cactuswineexperience"
+name = "Cactus Wine Experience"
+photo_alt = "The Cactus Wine Experience troupe in red, gold and green burlesque lingerie, lounging with cocktails before a red velvet curtain"
+role = "Wild West Burlesque"
+
+[performer.photo]
+display_type = "image"
+filename = "cactus-wine-experience-troupe.jpg"
+sha = "8c5aa0163cad36223340ddc6a28f26d980a2c9653d38e30cc79b028fae96a92a"
+mime = "image/jpeg"
+name = "cactus-wine-experience-troupe.jpg"
+
+[[performer]]
+link = "https://instagram.com/mellatarantella"
+name = "Mella Tarantella"
+photo_alt = "Mella Tarantella mid-set in headphones, one hand thrown up over the decks, in black and white"
+role = "DJ"
+
+[performer.photo]
+display_type = "image"
+filename = "mella-tarantella-tiny-pony.jpg"
+sha = "0adac183d784aade352260587b4b5e94d2683ea2adb4ba8aab4c43cb16f5f4c4"
+mime = "image/jpeg"
+name = "mella-tarantella-tiny-pony.jpg"
