@@ -8,10 +8,10 @@ Freddy Retrograde hosts a Queer New Year at Nice Dream, with Drag Kings, the Cac
 
 DJ Mella Tarantella spins from 7:30, the show starts at 8, and we wrap up by 10:15.
 
-Want a table up front? Reserve one of five VIP tables."""
+Go VIP for $25 a person: a front-row seat with table service, plus a drink ticket."""
 image_alt = "Freddy Retrograde's Queer New Year poster: Freddy in a yellow jacket, mustache and NYE headband beside a disco ball listing Drag Kings, Cactus Wine Experience and DJ Mella Tarantella. January 2, Nice Dream, 8:00."
 theme = "ball-drop"
-max_guests = 5.0
+max_guests = 20.0
 seating = []
 
 [image]
@@ -22,9 +22,9 @@ mime = "image/jpeg"
 name = "queer-new-year-poster.jpg"
 
 [[ticket]]
-description = "A reserved table up front for the show."
-name = "VIP Table"
-price = 50.0
+description = "Front-row seating with table service, plus a drink ticket."
+name = "VIP Seat"
+price = 25.0
 
 [[performer]]
 name = "Freddy Retrograde"
