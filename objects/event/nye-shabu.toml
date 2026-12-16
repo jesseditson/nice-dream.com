@@ -18,7 +18,7 @@ sha = "a1f28b92e0d4c72f2bb5bbd8b2314ea163f71c26c2d124ca82c03e6bb4e42c5d"
 mime = "image/jpeg"
 
 [[ticket]]
-description = "One guest. Sea bream, wagyu, vegetables, tofu, udon course and three sauces. Drinks are extra."
+description = "California Sea Bream, Pursuit Farms Wagyu, seasonal farmers market veggies, and udon — all to be cooked at the table in a donabe of bubbling broth. Price is per diner."
 name = "Shabu-Shabu Prix Fixe"
 price = 80.0
 
