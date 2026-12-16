@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="56" viewBox="0 0 120 56">
+  <defs>
+    <linearGradient id="satin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#433c48" />
+      <stop offset="0.42" stop-color="#151217" />
+      <stop offset="1" stop-color="#050406" />
+    </linearGradient>
+    <linearGradient id="knot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4d4552" />
+      <stop offset="0.5" stop-color="#1b181d" />
+      <stop offset="1" stop-color="#08070a" />
+    </linearGradient>
+  </defs>
+  <g stroke="#e2c27a" stroke-width="1.6" stroke-linejoin="round">
+    <path fill="url(#satin)" d="M57 28C44 20 25 6 12 5 5 5 3 12 3 28s2 23 9 23c13-1 32-15 45-23Z" />
+    <path fill="url(#satin)" d="M63 28c13-8 32-22 45-23 7 0 9 7 9 23s-2 23-9 23c-13-1-32-15-45-23Z" />
+    <rect fill="url(#knot)" x="49" y="16.5" width="22" height="23" rx="6.5" />
+  </g>
+  <g fill="none" stroke="#fff" stroke-opacity="0.2" stroke-width="1.2" stroke-linecap="round">
+    <path d="M46 23.5C35 19.5 23 14.5 12 13.5" />
+    <path d="M46 32.5C35 36.5 23 41.5 12 42.5" />
+    <path d="M74 23.5c11-4 23-9 34-10" />
+    <path d="M74 32.5c11 4 23 9 34 10" />
+    <path d="M53 21.5h14" stroke-opacity="0.3" />
+  </g>
+</svg>

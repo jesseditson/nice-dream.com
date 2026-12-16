@@ -1,0 +1,249 @@
+/* An event's lineup: a fanned stack of performer cards. Swipe the front card away, or step with the chevrons. */
+
+.nd-lineup {
+  --bleed: clamp(1.75rem, 5vw, 2.75rem);
+  --fan: 7.5deg;
+
+  margin: 1.4rem calc(-1 * var(--bleed)) 1.2rem;
+  overflow-x: clip;
+}
+
+.nd-lineup__stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 1.4rem var(--bleed) 1.6rem;
+}
+
+.nd-lineup__track {
+  display: grid;
+  width: min(74%, 18rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.nd-lineup__card {
+  --shift: 0px;
+  --turn: 0deg;
+  --shrink: 1;
+
+  position: relative;
+  grid-area: 1 / 1;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 0.0625rem solid var(--line);
+  border-radius: 1rem;
+  background: var(--field);
+  box-shadow: 0 1.4rem 2.6rem -1.6rem rgb(var(--shadow-color) / 0.7);
+  transform: translateX(var(--shift)) rotate(var(--turn)) scale(var(--shrink));
+  transform-origin: 50% 115%;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.15),
+    opacity 0.35s var(--ease);
+  cursor: grab;
+}
+
+.nd-lineup__card[data-pos="0"] {
+  --shift: calc(var(--dx, 0) * 1px);
+  --turn: calc(var(--dx, 0) * 0.05deg);
+}
+
+.nd-lineup__card[data-pos="1"] {
+  --turn: calc(var(--fan) * (1 - var(--pull, 0)));
+  --shrink: calc(0.95 + 0.05 * var(--pull, 0));
+}
+
+.nd-lineup__card[data-pos="2"] {
+  --turn: calc(var(--fan) * -1);
+  --shrink: 0.95;
+}
+
+.nd-lineup__card[data-pos="3"] {
+  --turn: calc(var(--fan) * 1.8);
+  --shrink: 0.9;
+}
+
+.nd-lineup__card[data-pos="4"] {
+  --turn: calc(var(--fan) * -1.8);
+  --shrink: 0.9;
+}
+
+.nd-lineup__card:not([data-pos="0"], [data-pos="1"], [data-pos="2"], [data-pos="3"], [data-pos="4"]) {
+  --shrink: 0.85;
+
+  opacity: 0;
+}
+
+.nd-lineup__track.is-dragging .nd-lineup__card {
+  transition: none;
+  cursor: grabbing;
+}
+
+.nd-lineup__card.is-leaving,
+.nd-lineup__card.is-arriving {
+  --shift: calc(var(--fly, 1) * 140%);
+  --turn: calc(var(--fly, 1) * 22deg);
+  --shrink: 1;
+}
+
+.nd-lineup__card.is-leaving {
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.9, 0.6);
+}
+
+.nd-lineup__card.is-arriving {
+  transition: none;
+}
+
+.nd-lineup__photo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 22%;
+  background: rgb(var(--shadow-color) / 0.12);
+}
+
+.nd-lineup__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+.nd-lineup__initial {
+  font-family: var(--display);
+  font-size: 6rem;
+  line-height: 1;
+  color: var(--ink-faint);
+}
+
+.nd-lineup__caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 0.25rem;
+  padding: 3.2rem 1.15rem 1.05rem;
+  background: linear-gradient(180deg, transparent, rgb(10 8 9 / 0.55) 35%, rgb(10 8 9 / 0.88));
+  color: #fff8ec;
+  transition: opacity 0.3s var(--ease);
+}
+
+.nd-lineup__card:not([data-pos="0"]) .nd-lineup__caption {
+  opacity: 0;
+}
+
+.nd-lineup__role {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: rgb(255 248 236 / 0.75);
+}
+
+.nd-lineup__name {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: inherit;
+}
+
+.nd-lineup__bio {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: rgb(255 248 236 / 0.8);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.nd-lineup__link {
+  justify-self: start;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  color: inherit;
+  text-decoration-thickness: 0.0625rem;
+  text-underline-offset: 0.2em;
+}
+
+.nd-lineup__chevron {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0.0625rem solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--ink);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition:
+    background 0.2s var(--ease),
+    color 0.2s var(--ease),
+    scale 0.2s var(--ease);
+}
+
+.nd-lineup__chevron--prev {
+  left: var(--bleed);
+}
+
+.nd-lineup__chevron--next {
+  right: var(--bleed);
+}
+
+.nd-lineup__chevron svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nd-lineup__chevron:hover {
+  background: var(--ink);
+  color: var(--cream);
+  scale: 1.06;
+}
+
+.nd-lineup__chevron:active {
+  scale: 0.96;
+}
+
+/* Kept for screen readers and keyboards wherever there is no mouse to show them for. */
+.nd-lineup__status,
+.nd-lineup__chevron:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nd-lineup__chevron:not(:focus-visible) {
+    width: 2.75rem;
+    height: 2.75rem;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nd-lineup__card {
+    transition: opacity 0.2s linear;
+  }
+}

@@ -1,4 +1,4 @@
-{% assign event_slug = event.path | remove: 'event/' %}{% assign max_per_ticket = 10 %}{% if event.max_per_ticket >= 1 %}{% assign max_per_ticket = event.max_per_ticket | floor %}{% endif %}{% assign seated = false %}{% assign party_max = 0 %}{% assign large_party_min = 0 %}{% assign closes = event.starts | date: '%Y-%m-%d %H:%M' %}{% if event.seating.size > 0 %}{% assign seated = true %}{% assign party_max = dinner.max_party | floor %}{% if party_max < 1 %}{% assign party_max = 8 %}{% endif %}{% assign large_party_min = dinner.large_party_min | floor %}{% assign max_per_ticket = party_max %}{% assign last_seating = event.seating | last %}{% assign closes = event.starts | date: '%Y-%m-%d' | append: ' ' | append: last_seating.time %}{% endif %}{% assign page_title = event.title | append: ' — Nice Dream' %}{% assign page_description = event.title | append: ' at Nice Dream in Yucca Valley, ' %}{% assign event_date = event.starts | date: '%A, %B %-d' %}{% assign page_description = page_description | append: event_date | append: '.' %}{% assign shabu = false %}{% if event.theme == 'shabu' %}{% assign shabu = true %}{% endif %}{% assign theme_color = false %}{% if shabu %}{% assign theme_color = '#df8586' %}{% endif %}{% assign page_image = '/img/nice-dream-logo-og.png' %}{% if event.image != blank %}{% assign page_image = event.image.url %}{% endif %}{%
+{% assign event_slug = event.path | remove: 'event/' %}{% assign max_per_ticket = 10 %}{% if event.max_per_ticket >= 1 %}{% assign max_per_ticket = event.max_per_ticket | floor %}{% endif %}{% assign seated = false %}{% assign party_max = 0 %}{% assign large_party_min = 0 %}{% assign closes = event.starts | date: '%Y-%m-%d %H:%M' %}{% if event.seating.size > 0 %}{% assign seated = true %}{% assign party_max = dinner.max_party | floor %}{% if party_max < 1 %}{% assign party_max = 8 %}{% endif %}{% assign large_party_min = dinner.large_party_min | floor %}{% assign max_per_ticket = party_max %}{% assign last_seating = event.seating | last %}{% assign closes = event.starts | date: '%Y-%m-%d' | append: ' ' | append: last_seating.time %}{% endif %}{% assign page_title = event.title | append: ' — Nice Dream' %}{% assign page_description = event.title | append: ' at Nice Dream in Yucca Valley, ' %}{% assign event_date = event.starts | date: '%A, %B %-d' %}{% assign page_description = page_description | append: event_date | append: '.' %}{% assign shabu = false %}{% if event.theme == 'shabu' %}{% assign shabu = true %}{% endif %}{% assign ball_drop = false %}{% if event.theme == 'ball-drop' %}{% assign ball_drop = true %}{% endif %}{% assign quiet_sky = false %}{% if shabu or ball_drop %}{% assign quiet_sky = true %}{% endif %}{% assign theme_color = false %}{% if shabu %}{% assign theme_color = '#df8586' %}{% elsif ball_drop %}{% assign theme_color = '#0a0809' %}{% endif %}{% assign page_image = '/img/nice-dream-logo-og.png' %}{% if event.image != blank %}{% assign page_image = event.image.url %}{% endif %}{%
   layout 'theme'
   , title: page_title
   , page: 'event'
@@ -8,12 +8,15 @@
   , og_image: page_image
   , stylesheet: '/css/reservations.css'
   , theme_color: theme_color
-  , quiet_sky: shabu
+  , quiet_sky: quiet_sky
+  , noindex: event.draft
 %}
 <link rel="stylesheet" href="/css/tickets.css" />
-{% if shabu %}<link rel="stylesheet" href="/css/shabu.css" />
+{% if event.performer.size > 0 %}<link rel="stylesheet" href="/css/lineup.css" />
+{% endif %}{% if shabu %}<link rel="stylesheet" href="/css/shabu.css" />
+{% elsif ball_drop %}<link rel="stylesheet" href="/css/balldrop.css" />
 {% endif %}
-<section class="form-page{% if shabu %} form-page--shabu{% endif %}" data-light="golden">
+<section class="form-page{% if shabu %} form-page--shabu{% elsif ball_drop %} form-page--balldrop{% endif %}" data-light="golden">
   {% if shabu %}<div class="shabu-scene" aria-hidden="true">
     <img class="shabu-donabe shabu-donabe--back" src="/img/shabu/donabe.svg" alt="" width="436" height="302" />
     <img class="shabu-donabe shabu-donabe--right" src="/img/shabu/donabe.svg" alt="" width="436" height="302" />
@@ -22,11 +25,38 @@
     <canvas class="shabu-scene__steam"></canvas>
   </div>
   <script defer src="/js/shabu.js"></script>
+  {% elsif ball_drop %}<div class="balldrop-scene" aria-hidden="true">
+    <canvas class="balldrop-scene__wall"></canvas>
+    <div class="balldrop-beam balldrop-beam--left"></div>
+    <div class="balldrop-beam balldrop-beam--right"></div>
+    <canvas class="balldrop-scene__front"></canvas>
+  </div>
+  <script defer src="/js/balldrop.js"></script>
   {% endif %}
-  <h1 class="section-title form-page__title">{{ event.title }}</h1>
+  <h1 class="section-title form-page__title"><span class="form-page__title-text">{{ event.title }}</span></h1>
   <div class="nd-sheet" id="tickets" data-event="{{ event_slug }}" data-starts="{{ closes }}" data-when="{{ event_date }}">
     <p class="eyebrow">{% if event.postponed_from != blank %}<s class="event__was">{{ event.postponed_from | date: '%A, %B %-d · %-I:%M%P' }}</s> {% endif %}{% if seated %}<time datetime="{{ event.starts | date: '%Y-%m-%d' }}">{{ event_date }}</time> · seatings at {% for seating in event.seating %}<span class="nd-seating-time" data-time="{{ seating.time }}">{{ seating.time }}</span>{% unless forloop.last %} and {% endunless %}{% endfor %}{% else %}<time datetime="{{ event.starts | date: '%Y-%m-%dT%H:%M' }}">{{ event.starts | date: '%A, %B %-d · %-I:%M%P' }}</time>{% endif %}</p>
     {% if event.summary != blank %}<div class="nd-blurb markdown">{{ event.summary }}</div>{% endif %}
+    {% if event.performer.size > 0 %}<section class="nd-lineup" aria-label="Lineup" aria-roledescription="carousel" data-lineup>
+      <div class="nd-lineup__stage">
+        <ol class="nd-lineup__track" role="list">
+          {% for performer in event.performer %}{% assign follow = 'Follow' %}{% if performer.link != blank %}{% if performer.link contains 'instagram.com/' %}{% assign handle = performer.link | split: 'instagram.com/' | last | split: '?' | first | remove: '/' %}{% assign follow = '@' | append: handle %}{% endif %}{% endif %}<li class="nd-lineup__card" data-pos="{{ forloop.index0 }}" style="z-index: {{ forloop.length | minus: forloop.index0 }}" aria-roledescription="slide" aria-label="{{ performer.name | escape }}, {{ forloop.index }} of {{ forloop.length }}"{% unless forloop.first %} inert{% endunless %}>
+            <div class="nd-lineup__photo">{% if performer.photo != blank %}<img src="{{ performer.photo.url }}" alt="{{ performer.photo_alt | escape }}" loading="lazy" decoding="async" draggable="false" />{% else %}<span class="nd-lineup__initial" aria-hidden="true">{{ performer.name | slice: 0 }}</span>{% endif %}</div>
+            <div class="nd-lineup__caption">
+              {% if performer.role != blank %}<p class="nd-lineup__role">{{ performer.role }}</p>{% endif %}
+              <h3 class="nd-lineup__name">{{ performer.name }}</h3>
+              {% if performer.bio != blank %}<div class="nd-lineup__bio markdown">{{ performer.bio }}</div>{% endif %}
+              {% if performer.link != blank %}<a class="nd-lineup__link" href="{{ performer.link }}" target="_blank" rel="noopener">{{ follow }}</a>{% endif %}
+            </div>
+          </li>
+          {% endfor %}</ol>
+        {% if event.performer.size > 1 %}<button class="nd-lineup__chevron nd-lineup__chevron--prev" type="button" data-lineup-step="-1" aria-label="Previous performer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg></button>
+        <button class="nd-lineup__chevron nd-lineup__chevron--next" type="button" data-lineup-step="1" aria-label="Next performer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" /></svg></button>
+        <p class="nd-lineup__status" aria-live="polite" data-lineup-status></p>
+        {% endif %}</div>
+    </section>
+    <script defer src="/js/lineup.js"></script>
+    {% endif %}
 
     <div id="ticket-form-view">
       {% if event.ticket.size > 0 %}<p class="nd-notice" id="ticket-closed" role="note">Online tickets for this event are closed.</p>

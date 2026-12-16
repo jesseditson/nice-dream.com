@@ -71,11 +71,12 @@
   </div>
 </section>
 
-{% if events.size > 0 %}{% assign upcoming = events | sort: "starts" %}
+{% assign listed_events = 0 %}{% for listed_event in events %}{% unless listed_event.draft %}{% assign listed_events = listed_events | plus: 1 %}{% endunless %}{% endfor %}
+{% if listed_events > 0 %}{% assign upcoming = events | sort: "starts" %}
 <section class="events" id="events" data-light="golden" data-events>
   <h2 class="section-title reveal">Events</h2>
   <ol class="events__list" role="list">
-    {% for event in upcoming %}{% if event.ends != blank %}{% assign event_ends = event.ends %}{% else %}{% assign event_ends = event.starts %}{% endif %}
+    {% for event in upcoming %}{% unless event.draft %}{% if event.ends != blank %}{% assign event_ends = event.ends %}{% else %}{% assign event_ends = event.starts %}{% endif %}
     <li class="event glass reveal" data-ends="{{ event_ends | date: '%Y-%m-%dT%H:%M' }}">
       {% if event.image != blank %}<div class="event__image">{% include 'photo', image: event.image, alt: event.image_alt, loading: 'lazy' %}</div>{% endif %}
       <div class="event__body">
@@ -85,7 +86,7 @@
         {% if event.rsvp_url != blank %}<a class="button" href="{{ event.rsvp_url }}">{% if event.rsvp_label != blank %}{{ event.rsvp_label }}{% else %}RSVP{% endif %}</a>{% elsif event.ticket.size > 0 %}<a class="button" href="/{{ event.path }}">{% if event.rsvp_label != blank %}{{ event.rsvp_label }}{% else %}Tickets{% endif %}</a>{% endif %}
       </div>
     </li>
-    {% endfor %}
+    {% endunless %}{% endfor %}
   </ol>
 </section>
 {% endif %}

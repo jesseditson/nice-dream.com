@@ -1,0 +1,367 @@
+/* Black-tie ball drop: a ballroom in black satin and gold, with mirror balls dropping in on their cables. */
+
+body:has(.form-page--balldrop) {
+  --shadow-color: 0 0 0;
+  background: #0a0809;
+}
+
+.form-page--balldrop {
+  --gold: #e2c27a;
+  --gold-light: #fff1c9;
+  --on-gold: #140f07;
+  --ink: #f8f0de;
+  --ink-deep: #fff;
+  --ink-soft: #cdbb92;
+  --ink-faint: #8d806b;
+  --line: rgb(226 194 122 / 0.3);
+  --field: rgb(255 255 255 / 0.045);
+  --chosen: var(--gold);
+  --on-chosen: var(--on-gold);
+  --error: #ff9fb2;
+  --error-wash: rgb(92 18 38 / 0.6);
+
+  color-scheme: dark;
+}
+
+.balldrop-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #0a0809;
+  background-image:
+    radial-gradient(70% 45% at 50% -8%, rgb(226 194 122 / 0.2), transparent 70%),
+    repeating-conic-gradient(from 90deg at 50% -12%, rgb(226 194 122 / 0.06) 0deg 1.1deg, transparent 1.1deg 4.5deg),
+    radial-gradient(90% 55% at 50% 118%, rgb(178 112 40 / 0.32), transparent 72%),
+    radial-gradient(130% 95% at 50% 40%, transparent 42%, rgb(0 0 0 / 0.75) 100%),
+    linear-gradient(180deg, #151116 0%, #0a0809 58%, #140e0a 100%);
+}
+
+/* Gold glitter on the walls, twinkling in two offset layers. */
+.balldrop-scene::before,
+.balldrop-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .86 0 0 0 0 .55 15 0 0 0 -10.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 320px 320px;
+  mix-blend-mode: screen;
+  opacity: 0.4;
+  animation: balldrop-twinkle 2.6s ease-in-out infinite alternate;
+}
+
+.balldrop-scene::after {
+  background-position: 150px 70px;
+  animation-delay: -1.3s;
+}
+
+@keyframes balldrop-twinkle {
+  from {
+    opacity: 0.08;
+  }
+
+  to {
+    opacity: 0.5;
+  }
+}
+
+.balldrop-scene__wall,
+.balldrop-scene__front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Searchlights sweeping up from the floor. */
+.balldrop-beam {
+  position: absolute;
+  bottom: -12vh;
+  width: 44vmax;
+  height: 135vh;
+  clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0);
+  filter: blur(1.4rem);
+  mix-blend-mode: screen;
+  transform-origin: 50% 100%;
+}
+
+.balldrop-beam--left {
+  left: -14vmax;
+  background: linear-gradient(0deg, rgb(255 222 150 / 0.3), rgb(255 222 150 / 0.08) 55%, transparent 92%);
+  animation: balldrop-sweep-left 11s ease-in-out infinite alternate;
+}
+
+.balldrop-beam--right {
+  right: -14vmax;
+  background: linear-gradient(0deg, rgb(255 178 214 / 0.26), rgb(255 178 214 / 0.07) 55%, transparent 92%);
+  animation: balldrop-sweep-right 14s ease-in-out -4s infinite alternate;
+}
+
+@keyframes balldrop-sweep-left {
+  from {
+    transform: rotate(6deg);
+  }
+
+  to {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes balldrop-sweep-right {
+  from {
+    transform: rotate(-6deg);
+  }
+
+  to {
+    transform: rotate(-34deg);
+  }
+}
+
+/* Gold leaf, with a gleam that crosses it now and then. */
+.form-page--balldrop .form-page__title {
+  filter: drop-shadow(0 0.035em 0 rgb(48 30 6 / 0.95)) drop-shadow(0 0 0.4em rgb(255 196 90 / 0.3));
+  text-shadow: none;
+}
+
+.form-page--balldrop .form-page__title-text {
+  padding-inline: 0.06em;
+  background:
+    linear-gradient(105deg, transparent 44%, rgb(255 255 255 / 0.95) 50%, transparent 56%) 100% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #fff6d8 0%, #f3d68c 30%, #b4842f 52%, #f6e0a2 70%, #c99a45 100%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: balldrop-gleam 7s var(--ease) 1.8s infinite;
+}
+
+@keyframes balldrop-gleam {
+  0% {
+    background-position: 100% 0, 0 0;
+  }
+
+  28%,
+  100% {
+    background-position: 0% 0, 0 0;
+  }
+}
+
+.form-page--balldrop .eyebrow {
+  color: var(--gold);
+}
+
+/* Black satin, double-ruled in gold, with a bow tie at the collar. */
+.form-page--balldrop .nd-sheet {
+  width: min(100%, 38rem);
+  margin-top: 0.75rem;
+  background:
+    radial-gradient(120% 55% at 18% 0%, rgb(255 255 255 / 0.08), transparent 62%),
+    linear-gradient(165deg, rgb(32 27 34 / 0.86), rgb(9 8 10 / 0.92));
+  border-color: rgb(226 194 122 / 0.65);
+  box-shadow:
+    0 2.5rem 5rem -2rem rgb(0 0 0 / 0.9),
+    0 0 3rem -0.5rem rgb(226 194 122 / 0.2);
+  -webkit-backdrop-filter: blur(1rem) saturate(1.2);
+  backdrop-filter: blur(1rem) saturate(1.2);
+}
+
+.form-page--balldrop .nd-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0.4rem;
+  border: 0.0625rem solid rgb(226 194 122 / 0.28);
+  border-radius: 1.15rem;
+  pointer-events: none;
+}
+
+.form-page--balldrop .nd-sheet::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 5rem;
+  height: 2.35rem;
+  background: url("/img/balldrop/bow-tie.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0.4rem 0.45rem rgb(0 0 0 / 0.65));
+  transform: translate(-50%, -55%);
+  pointer-events: none;
+}
+
+.form-page--balldrop .nd-ticket {
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+}
+
+.form-page--balldrop .nd-ticket-name,
+.form-page--balldrop .nd-ticket-total {
+  color: var(--gold-light);
+}
+
+.form-page--balldrop .nd-ticket-price {
+  color: var(--gold);
+}
+
+.form-page--balldrop .nd-stepper {
+  border-color: var(--line);
+  background: rgb(0 0 0 / 0.35);
+}
+
+.form-page--balldrop .nd-step:hover {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.form-page--balldrop .nd-count:focus {
+  outline-color: var(--gold);
+}
+
+.form-page--balldrop .nd-input:focus {
+  border-color: rgb(226 194 122 / 0.7);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 0.25rem rgb(226 194 122 / 0.14);
+}
+
+.form-page--balldrop .nd-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 100rem #1c181d inset;
+  caret-color: var(--ink);
+}
+
+.form-page--balldrop .nd-notice {
+  background: rgb(255 255 255 / 0.05);
+}
+
+/* The lineup as a fanned stack of gold-framed portraits, billed in pink. */
+.form-page--balldrop .nd-lineup__card {
+  border-color: rgb(226 194 122 / 0.55);
+  background: linear-gradient(160deg, #2a232c, #0c0a0d);
+  box-shadow:
+    0 1.6rem 2.8rem -1.4rem rgb(0 0 0 / 0.95),
+    0 0 0 0.0625rem rgb(0 0 0 / 0.5);
+}
+
+.form-page--balldrop .nd-lineup__card::after {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
+  border: 0.0625rem solid rgb(226 194 122 / 0.6);
+  border-radius: 0.65rem;
+  pointer-events: none;
+}
+
+.form-page--balldrop .nd-lineup__photo {
+  background:
+    repeating-conic-gradient(from 90deg at 50% 0%, rgb(226 194 122 / 0.09) 0deg 2deg, transparent 2deg 7deg),
+    radial-gradient(90% 70% at 50% 0%, #3a2f22, #110e10);
+}
+
+.form-page--balldrop .nd-lineup__initial {
+  background: linear-gradient(180deg, #fff6d8 0%, #f3d68c 30%, #b4842f 52%, #f6e0a2 70%, #c99a45 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.04em 0 rgb(48 30 6 / 0.95));
+}
+
+.form-page--balldrop .nd-lineup__role {
+  color: #f4a9cb;
+}
+
+.form-page--balldrop .nd-lineup__name {
+  color: var(--gold-light);
+}
+
+.form-page--balldrop .nd-lineup__link {
+  color: var(--gold);
+}
+
+.form-page--balldrop .nd-lineup__chevron {
+  border-color: rgb(226 194 122 / 0.55);
+  background: rgb(0 0 0 / 0.35);
+  color: var(--gold-light);
+}
+
+.form-page--balldrop .nd-lineup__chevron:hover {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.form-page--balldrop .nd-submit:not(.nd-submit--quiet) {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f8e3a6 0%, #e2c27a 45%, #b4842f 100%);
+  color: var(--on-gold);
+  text-shadow: 0 0.0625rem 0 rgb(255 240 200 / 0.5);
+  box-shadow:
+    0 1rem 2rem -1rem rgb(226 194 122 / 0.55),
+    0 0.0625rem 0 rgb(255 255 255 / 0.55) inset;
+}
+
+.form-page--balldrop .nd-submit:not(.nd-submit--quiet):hover {
+  background: linear-gradient(180deg, #fff1c6 0%, #ecd090 45%, #c4963f 100%);
+}
+
+.form-page--balldrop .nd-submit:not(.nd-submit--quiet)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.6) 50%, transparent 60%);
+  transform: translateX(-100%);
+  animation: balldrop-sheen 5s var(--ease) 2.4s infinite;
+}
+
+@keyframes balldrop-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  30%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Narrow screens hang one ball between the menu and the title; balldrop.ts places it to match. */
+@media (max-width: 62.49rem) {
+  .form-page--balldrop {
+    padding-top: calc(6.25rem + 2.6 * clamp(36px, 11vw, 52px));
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .balldrop-beam {
+    width: 70vmax;
+  }
+
+  .balldrop-beam--left {
+    left: -30vmax;
+  }
+
+  .balldrop-beam--right {
+    right: -30vmax;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balldrop-scene::before,
+  .balldrop-scene::after {
+    animation: none;
+    opacity: 0.3;
+  }
+
+  .balldrop-beam--left {
+    animation: none;
+    transform: rotate(20deg);
+  }
+
+  .balldrop-beam--right {
+    animation: none;
+    transform: rotate(-20deg);
+  }
+
+  .form-page--balldrop .form-page__title-text,
+  .form-page--balldrop .nd-submit:not(.nd-submit--quiet)::after {
+    animation: none;
+  }
+}

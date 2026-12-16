@@ -44,7 +44,7 @@
       {% endif %}<nav class="masthead__nav" aria-label="Main">
         <ul role="list">
           <li><a href="/#visit">Visit</a></li>
-          {% if events.size > 0 %}<li><a href="/#events">Events</a></li>
+          {% assign listed_events = 0 %}{% for listed_event in events %}{% unless listed_event.draft %}{% assign listed_events = listed_events | plus: 1 %}{% endunless %}{% endfor %}{% if listed_events > 0 %}<li><a href="/#events">Events</a></li>
           {% endif %}<li><a href="/reservations"{% if page == 'reservations' %} aria-current="page"{% endif %}>Reservations</a></li>
         </ul>
       </nav>

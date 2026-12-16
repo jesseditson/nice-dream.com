@@ -176,6 +176,8 @@ alt = "string"
 [event]
 template = "event"
 title = "string"
+# keeps the event off the home page and out of search engines; its page still works for anyone with the link
+draft = "boolean"
 # "2026-12-05 18:00:00", in Yucca Valley time. Online tickets close once it starts.
 starts = "date"
 # the original date when an event has been postponed; the home page and the event's page show it struck through before starts
@@ -188,7 +190,8 @@ image_alt = "string"
 rsvp_url = "string"
 rsvp_label = "string"
 # dresses the event's page; "shabu" puts it on a wagyu-pink wall with steaming donabes and falling mushrooms and
-# napa cabbage. Blank for the plain page.
+# napa cabbage; "ball-drop" makes it a black-tie ballroom, with mirror balls dropping in on their cables, searchlights
+# and gold confetti. Blank for the plain page.
 theme = "string"
 # Tickets — carriers/tickets and pages/event.liquid both read these.
 # the most of each ticket one order can take
@@ -216,6 +219,16 @@ variant_id = "string"
 # an extra for the order rather than a guest, e.g. a bottle of sake for the table: it isn't counted as a guest,
 # and an order needs a guest ticket with it
 add_on = "boolean"
+
+# The lineup, a fanned stack of 4:5 photo cards under the summary that guests swipe through, in this order. role
+# is a short billing such as "Host" or "DJ"; link is where to follow them, e.g. their Instagram.
+[event.performer]
+name = "string"
+role = "string"
+photo = "image"
+photo_alt = "string"
+bio = "markdown"
+link = "string"
 
 # A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at
 # its time.
