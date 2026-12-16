@@ -6,7 +6,7 @@
     <title>{{ title }}</title>
     <link rel="icon" type="image/x-icon" href="/img/favicon-100w.ico" />
     <link rel="canonical" href="{{ site_url }}/{% if canonical_path %}{{ canonical_path }}{% elsif page != 'index' %}{{ page }}{% endif %}" />
-    <meta name="theme-color" content="#f3e7c6" />
+    <meta name="theme-color" content="{% if theme_color %}{{ theme_color }}{% else %}#f3e7c6{% endif %}" />
     {% if description %}<meta name="description" content="{{ description }}" />
     <meta property="og:description" content="{{ description }}" />
     {% endif %}<meta property="og:site_name" content="{{ business.name }}" />
@@ -67,8 +67,9 @@
       <p class="site-footer__fine">&copy; {{ "now" | date: "%Y" }} {{ business.name }}</p>
     </footer>
 
-    <canvas class="clouds" aria-hidden="true"></canvas>
-    <script defer src="/js/site.js"></script>
-    <script defer src="/js/clouds.js"></script>
+    {% unless quiet_sky %}<canvas class="clouds" aria-hidden="true"></canvas>
+    {% endunless %}<script defer src="/js/site.js"></script>
+    {% unless quiet_sky %}<script defer src="/js/clouds.js"></script>
+    {% endunless %}
   </body>
 </html>

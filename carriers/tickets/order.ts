@@ -8,7 +8,7 @@ import type { EventObject } from "./archival-objects.d.ts";
 export const TIMEZONE = "America/Los_Angeles";
 
 /** A ticket is only sold once it has a name and a price, since the page shows both. */
-export type Ticket = { name: string; price: number; variantId: string; available: boolean };
+export type Ticket = { name: string; price: number; variantId: string; available: boolean; addOn: boolean };
 
 export type Menu = {
   tickets: Ticket[];
@@ -27,7 +27,13 @@ export const readMenu = (event: EventObject): Menu => ({
   tickets: (event.ticket ?? []).map((ticket) => {
     const name = text(ticket.name);
     const price = ticket.price != null && Number.isFinite(ticket.price) && ticket.price > 0 ? ticket.price : 0;
-    return { name, price, variantId: text(ticket.variant_id), available: name !== "" && price > 0 };
+    return {
+      name,
+      price,
+      variantId: text(ticket.variant_id),
+      available: name !== "" && price > 0,
+      addOn: ticket.add_on === true,
+    };
   }),
   maxPerTicket:
     event.max_per_ticket != null && event.max_per_ticket >= 1 ? Math.floor(event.max_per_ticket) : 10,
@@ -94,16 +100,27 @@ export const parseSelection = (fields: Record<string, unknown>, menu: Menu): Sel
     }
     tickets[index] = count;
   }
-  if (!tickets.some((count) => count > 0)) return { error: "Pick at least one ticket." };
+  if (!tickets.some((count, index) => count > 0 && !menu.tickets[index].addOn)) {
+    return { error: tickets.some((count) => count > 0) ? "Add a ticket for each guest too." : "Pick at least one ticket." };
+  }
   return { tickets };
 };
 
-export const ticketCount = (selection: Selection): number => selection.tickets.reduce((sum, count) => sum + count, 0);
+/** Guests in the order: every ticket but the add-ons. */
+export const guestCount = (menu: Menu, selection: Selection): number =>
+  selection.tickets.reduce((sum, count, index) => (menu.tickets[index]?.addOn ? sum : sum + count), 0);
 
 /** How long a checkout that hasn't been paid yet keeps its spots. */
 export const HOLD_MINUTES = 20;
 
-export type HeldCheckout = { status: string; guests: number; createdAt: number };
+export type HeldCheckout = {
+  status: string;
+  guests: number;
+  createdAt: number;
+  /** A seated event's seating and table; null otherwise. */
+  seating?: string | null;
+  table?: string | null;
+};
 
 /** Guests with a spot: paid checkouts, and checkouts started within HOLD_MINUTES. */
 export const guestsHeld = (checkouts: HeldCheckout[], now: number = Date.now()): number =>
@@ -146,7 +163,7 @@ export const checkoutItems = (menu: Menu, selection: Selection, note = ""): Carr
   return items;
 };
 
-/** e.g. "2 Admissions, 1 Student". */
+/** e.g. "2 Admissions, 1 Student, 1 Sake Bottle". */
 export const describeSelection = (menu: Menu, selection: Selection): string =>
   menu.tickets
     .flatMap((ticket, index) => {

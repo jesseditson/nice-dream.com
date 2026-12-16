@@ -1,4 +1,4 @@
-{% assign event_slug = event.path | remove: 'event/' %}{% assign max_per_ticket = 10 %}{% if event.max_per_ticket >= 1 %}{% assign max_per_ticket = event.max_per_ticket | floor %}{% endif %}{% assign page_title = event.title | append: ' — Nice Dream' %}{% assign page_description = event.title | append: ' at Nice Dream in Yucca Valley, ' %}{% assign event_date = event.starts | date: '%A, %B %-d' %}{% assign page_description = page_description | append: event_date | append: '.' %}{% assign page_image = '/img/nice-dream-logo-og.png' %}{% if event.image != blank %}{% assign page_image = event.image.url %}{% endif %}{%
+{% assign event_slug = event.path | remove: 'event/' %}{% assign max_per_ticket = 10 %}{% if event.max_per_ticket >= 1 %}{% assign max_per_ticket = event.max_per_ticket | floor %}{% endif %}{% assign seated = false %}{% assign party_max = 0 %}{% assign large_party_min = 0 %}{% assign closes = event.starts | date: '%Y-%m-%d %H:%M' %}{% if event.seating.size > 0 %}{% assign seated = true %}{% assign party_max = dinner.max_party | floor %}{% if party_max < 1 %}{% assign party_max = 8 %}{% endif %}{% assign large_party_min = dinner.large_party_min | floor %}{% assign max_per_ticket = party_max %}{% assign last_seating = event.seating | last %}{% assign closes = event.starts | date: '%Y-%m-%d' | append: ' ' | append: last_seating.time %}{% endif %}{% assign page_title = event.title | append: ' — Nice Dream' %}{% assign page_description = event.title | append: ' at Nice Dream in Yucca Valley, ' %}{% assign event_date = event.starts | date: '%A, %B %-d' %}{% assign page_description = page_description | append: event_date | append: '.' %}{% assign shabu = false %}{% if event.theme == 'shabu' %}{% assign shabu = true %}{% endif %}{% assign theme_color = false %}{% if shabu %}{% assign theme_color = '#df8586' %}{% endif %}{% assign page_image = '/img/nice-dream-logo-og.png' %}{% if event.image != blank %}{% assign page_image = event.image.url %}{% endif %}{%
   layout 'theme'
   , title: page_title
   , page: 'event'
@@ -7,19 +7,31 @@
   , description: page_description
   , og_image: page_image
   , stylesheet: '/css/reservations.css'
+  , theme_color: theme_color
+  , quiet_sky: shabu
 %}
 <link rel="stylesheet" href="/css/tickets.css" />
-
-<section class="form-page" data-light="golden">
+{% if shabu %}<link rel="stylesheet" href="/css/shabu.css" />
+{% endif %}
+<section class="form-page{% if shabu %} form-page--shabu{% endif %}" data-light="golden">
+  {% if shabu %}<div class="shabu-scene" aria-hidden="true">
+    <img class="shabu-donabe shabu-donabe--back" src="/img/shabu/donabe.svg" alt="" width="436" height="302" />
+    <img class="shabu-donabe shabu-donabe--right" src="/img/shabu/donabe.svg" alt="" width="436" height="302" />
+    <img class="shabu-donabe shabu-donabe--left" src="/img/shabu/donabe.svg" alt="" width="436" height="302" />
+    <canvas class="shabu-scene__confetti"></canvas>
+    <canvas class="shabu-scene__steam"></canvas>
+  </div>
+  <script defer src="/js/shabu.js"></script>
+  {% endif %}
   <h1 class="section-title form-page__title">{{ event.title }}</h1>
-  <div class="nd-sheet" id="tickets" data-event="{{ event_slug }}" data-starts="{{ event.starts | date: '%Y-%m-%d %H:%M' }}" data-when="{{ event_date }}">
-    <p class="eyebrow">{% if event.postponed_from != blank %}<s class="event__was">{{ event.postponed_from | date: '%A, %B %-d · %-I:%M%P' }}</s> {% endif %}<time datetime="{{ event.starts | date: '%Y-%m-%dT%H:%M' }}">{{ event.starts | date: '%A, %B %-d · %-I:%M%P' }}</time></p>
+  <div class="nd-sheet" id="tickets" data-event="{{ event_slug }}" data-starts="{{ closes }}" data-when="{{ event_date }}">
+    <p class="eyebrow">{% if event.postponed_from != blank %}<s class="event__was">{{ event.postponed_from | date: '%A, %B %-d · %-I:%M%P' }}</s> {% endif %}{% if seated %}<time datetime="{{ event.starts | date: '%Y-%m-%d' }}">{{ event_date }}</time> · seatings at {% for seating in event.seating %}<span class="nd-seating-time" data-time="{{ seating.time }}">{{ seating.time }}</span>{% unless forloop.last %} and {% endunless %}{% endfor %}{% else %}<time datetime="{{ event.starts | date: '%Y-%m-%dT%H:%M' }}">{{ event.starts | date: '%A, %B %-d · %-I:%M%P' }}</time>{% endif %}</p>
     {% if event.summary != blank %}<div class="nd-blurb markdown">{{ event.summary }}</div>{% endif %}
 
     <div id="ticket-form-view">
       {% if event.ticket.size > 0 %}<p class="nd-notice" id="ticket-closed" role="note">Online tickets for this event are closed.</p>
 
-      <form id="ticket-form" data-endpoint="/carriers/tickets" data-max="{{ max_per_ticket }}" novalidate>
+      <form id="ticket-form" data-endpoint="/carriers/tickets" data-max="{{ max_per_ticket }}"{% if seated %} data-seated data-party-max="{{ party_max }}" data-large-party-min="{{ large_party_min }}"{% endif %} novalidate>
         <p class="nd-notice" id="ticket-full" role="note">We're sold out for this event!</p>
         <p class="nd-field-note" id="ticket-spots" aria-live="polite" hidden></p>
         <ul class="nd-ticket-list" role="list">
@@ -31,12 +43,28 @@
             </div>
             <div class="nd-stepper">
               <button class="nd-step" type="button" data-step="-1" aria-label="One fewer {{ ticket.name }}">&minus;</button>
-              <input class="nd-count" type="number" min="0" max="{{ max_per_ticket }}" step="1" value="0" inputmode="numeric" data-index="{{ forloop.index0 }}" data-name="{{ ticket.name | escape }}" data-price="{{ ticket.price }}" aria-label="Number of {{ ticket.name | downcase }} tickets" />
+              <input class="nd-count" type="number" min="0" max="{{ max_per_ticket }}" step="1" value="0" inputmode="numeric" data-index="{{ forloop.index0 }}" data-name="{{ ticket.name | escape }}" data-price="{{ ticket.price }}"{% if ticket.add_on %} data-add-on aria-label="Number of {{ ticket.name | downcase }}s"{% else %} aria-label="Number of {{ ticket.name | downcase }} tickets"{% endif %} />
               <button class="nd-step" type="button" data-step="1" aria-label="One more {{ ticket.name }}">+</button>
             </div>
           </li>
           {% endif %}{% endfor %}
         </ul>
+        {% if seated %}<p class="nd-field-note" id="ticket-party-note">Each ticket is one guest. Your party sits together at its own table, up to {{ party_max }} guests.</p>
+        <p class="nd-field-error" id="ticket-party-too-big" role="alert">We seat parties of up to {{ party_max }} online. For a bigger group, email us at <a class="nd-email" data-u="hello" data-d="nice-dream.com" href="#">hello<span>&#64;</span>nice-dream.com</a>.</p>
+        {% if large_party_min > 0 and dinner.large_party_notice != blank %}<div class="nd-notice" id="ticket-large-party" role="note">
+          {{ dinner.large_party_notice }}
+        </div>{% endif %}
+
+        <div class="nd-field" id="ticket-seatings">
+          <span class="nd-label" id="ticket-seating-label">Seating</span>
+          <div class="nd-pills" role="radiogroup" aria-labelledby="ticket-seating-label">
+            {% for seating in event.seating %}<input class="nd-pill-radio" type="radio" name="seating" id="ticket-seating-{{ forloop.index }}" value="{{ seating.time }}" />
+            <label class="nd-pill nd-seating-time" for="ticket-seating-{{ forloop.index }}" data-time="{{ seating.time }}">{{ seating.time }}</label>
+            {% endfor %}
+          </div>
+          <p class="nd-field-note" id="ticket-seating-note" aria-live="polite"></p>
+        </div>
+        {% endif %}
 
         <div class="nd-field">
           <label class="nd-label" for="ticket-name">Your name</label>

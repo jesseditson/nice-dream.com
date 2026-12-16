@@ -1,0 +1,35 @@
+order = 1
+title = "New Year's Eve Shabu-Shabu"
+starts = 2026-12-31T17:30:00.0
+summary = """
+Ring in 2027 with a shabu-shabu prix fixe at Nice Dream!
+"""
+image_alt = "NYE Shabu Dinner, in white letters over a close-up of marbled wagyu"
+theme = "shabu"
+max_per_ticket = 8.0
+two_tops = 5.0
+four_tops = 2.0
+communal_tables = 2.0
+
+[image]
+display_type = "image"
+filename = "nye-shabu-dinner.jpg"
+sha = "a1f28b92e0d4c72f2bb5bbd8b2314ea163f71c26c2d124ca82c03e6bb4e42c5d"
+mime = "image/jpeg"
+
+[[ticket]]
+description = "One guest. Sea bream, wagyu, vegetables, tofu, udon course and three sauces. Drinks are extra."
+name = "Shabu-Shabu Prix Fixe"
+price = 80.0
+
+[[ticket]]
+name = "Sake Bottle"
+description = "A bottle of sake for your table to share."
+price = 20.0
+add_on = true
+
+[[seating]]
+time = "17:30"
+
+[[seating]]
+time = "19:00"
