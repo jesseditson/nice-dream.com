@@ -52,15 +52,15 @@ name = "alexander-angel-couture-birthday-show.jpg"
 [[performer]]
 link = "https://instagram.com/hot.dog.frank"
 name = "Hot Dog Frank"
-photo_alt = "Hot Dog Frank as Frank-N-Furter in a black corset and long red gloves, head thrown back and one arm flung wide under stage lights"
+photo_alt = "Hot Dog Frank in a beard, sunglasses and a long charcoal coat, a crowbar slung over one shoulder in front of a desert chain-link fence"
 role = "Drag King"
 
 [performer.photo]
 display_type = "image"
-filename = "hot-dog-frank-rocky-horror.jpg"
-sha = "d7819cb1e6ace3721546d61fd7177a60c3ebfe30899abd26a82b8c7f613551c5"
+filename = "hot-dog-frank-butcher-crowbar.jpg"
+sha = "5df74dc68bc9e14a57fc443dc03fb1e0ab00bd9d7489a8cfba13d37b9f580729"
 mime = "image/jpeg"
-name = "hot-dog-frank-rocky-horror.jpg"
+name = "hot-dog-frank-butcher-crowbar.jpg"
 
 [[performer]]
 link = "https://instagram.com/mellatarantella"
