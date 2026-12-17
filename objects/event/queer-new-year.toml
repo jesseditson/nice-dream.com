@@ -4,7 +4,7 @@ draft = true
 starts = 2027-01-02T19:00:00.0
 ends = 2027-01-02T22:00:00.0
 summary = """
-Freddy Retrograde hosts a Queer New Year at Nice Dream, with Alexander Angel-Couture, Hot Dog Frank, Mella Tarantella and Desert Chrome.
+Freddy Retrograde hosts a Queer New Year at Nice Dream, with drag artist Alexander Angel-Couture, drag king Hot Dog Frank, DJ Mella Tarantella and the pole dancers of Desert Chrome.
 
 Doors at 7, show from 7 to 10. No cover: reserve your table through Nice Dream."""
 image_alt = "Freddy Retrograde's Queer New Year poster: sepia portraits of Alexander Angel-Couture, Hot Dog Frank, Mella Tarantella and Desert Chrome around a disco ball and Freddy in a studded jacket, over gold Art Deco lettering. Saturday, January 2, 7–10 PM, Nice Dream, no cover."
@@ -37,20 +37,30 @@ mime = "image/jpeg"
 name = "freddy-retrograde-pride-ball.jpg"
 
 [[performer]]
-name = "Drag Kings"
-
-[[performer]]
-link = "https://instagram.com/cactuswineexperience"
-name = "Cactus Wine Experience"
-photo_alt = "The Cactus Wine Experience troupe in red, gold and green burlesque lingerie, lounging with cocktails before a red velvet curtain"
-role = "Wild West Burlesque"
+link = "https://instagram.com/the_alexander_couture"
+name = "Alexander Angel-Couture"
+photo_alt = "Alexander Angel-Couture on stage in a towering magenta wig and a glittering purple gown, singing into a mic with one fist raised"
+role = "Drag Artist"
 
 [performer.photo]
 display_type = "image"
-filename = "cactus-wine-experience-troupe.jpg"
-sha = "8c5aa0163cad36223340ddc6a28f26d980a2c9653d38e30cc79b028fae96a92a"
+filename = "alexander-angel-couture-birthday-show.jpg"
+sha = "3172986693eb7f02bc8bd07a743333e2fabf6fe261890cb113fd203227db2a59"
 mime = "image/jpeg"
-name = "cactus-wine-experience-troupe.jpg"
+name = "alexander-angel-couture-birthday-show.jpg"
+
+[[performer]]
+link = "https://instagram.com/hot.dog.frank"
+name = "Hot Dog Frank"
+photo_alt = "Hot Dog Frank as Frank-N-Furter in a black corset and long red gloves, head thrown back and one arm flung wide under stage lights"
+role = "Drag King"
+
+[performer.photo]
+display_type = "image"
+filename = "hot-dog-frank-rocky-horror.jpg"
+sha = "d7819cb1e6ace3721546d61fd7177a60c3ebfe30899abd26a82b8c7f613551c5"
+mime = "image/jpeg"
+name = "hot-dog-frank-rocky-horror.jpg"
 
 [[performer]]
 link = "https://instagram.com/mellatarantella"
@@ -64,3 +74,16 @@ filename = "mella-tarantella-tiny-pony.jpg"
 sha = "0adac183d784aade352260587b4b5e94d2683ea2adb4ba8aab4c43cb16f5f4c4"
 mime = "image/jpeg"
 name = "mella-tarantella-tiny-pony.jpg"
+
+[[performer]]
+link = "https://instagram.com/desertchromedance"
+name = "Desert Chrome"
+photo_alt = "Two Desert Chrome dancers in pink hanging upside down on one pole, legs split, in a rosy studio"
+role = "Pole Dance"
+
+[performer.photo]
+display_type = "image"
+filename = "desert-chrome-pink-pole.jpg"
+sha = "d89be8c1f9d403e49c68d5f8d16e6120b94fea0476c69ef705b9c53b5b8a6ed2"
+mime = "image/jpeg"
+name = "desert-chrome-pink-pole.jpg"
