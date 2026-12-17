@@ -10,6 +10,7 @@ max_per_ticket = 8.0
 two_tops = 5.0
 four_tops = 2.0
 communal_tables = 2.0
+tips = true
 
 [image]
 display_type = "image"

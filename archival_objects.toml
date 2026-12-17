@@ -198,6 +198,8 @@ theme = "string"
 max_per_ticket = "number"
 # how many guests the event takes online: every ticket is one guest; blank or 0 for no limit
 max_guests = "number"
+# asks for a tip with the order — 18%, 20% or 25% of it, or an amount the guest types — charged as its own line
+tips = "boolean"
 # Seated events — with a [event.seating], each order is one party booked into one table at a seating,
 # by the dinner's party sizes (dinner.max_party and large_party_min): 1–2 guests at a 2-top, 3–4 at a
 # 4-top, 5 up to max_party at a communal table. 2-tops never combine. max_guests is ignored then.

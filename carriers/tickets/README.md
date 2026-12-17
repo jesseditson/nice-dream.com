@@ -25,6 +25,10 @@ home page and a form on its own page; one without keeps its `rsvp_url` button.
   sake for the table. It's its own line at checkout but not a guest, so it
   doesn't count toward `max_guests` or a party's table, and an order needs a
   guest ticket with it.
+- `tips = true` asks for a tip on the page: none, 18%, 20%, 25% of the order,
+  or an amount the guest types. It's charged as an untaxed "Tip" line, shows in the
+  order's summary and the payment's `tip` metadata, and can't be more than the
+  tickets themselves.
 
 Tickets are sold until the event starts.
 

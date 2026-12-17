@@ -68,7 +68,7 @@ const fakePayments = (statuses: Record<string, CarrierCheckout["status"]>) => {
       get: async (id: string): Promise<CarrierCheckout> => {
         asked.push(id);
         if (!statuses[id]) throw new Error("That is not a checkout this site made");
-        return { id, status: statuses[id], amountTotal: null, currency: null, customerEmail: null };
+        return { id, status: statuses[id], amountTotal: null, amountTax: null, currency: null, customerEmail: null };
       },
     },
   } as unknown as CarrierPayments;

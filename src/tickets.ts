@@ -27,6 +27,8 @@
   const endpoint = form.dataset.endpoint ?? "/carriers/tickets";
   const maxPerTicket = Number(form.dataset.max) || 10;
   const ticketInputs = Array.from(form.querySelectorAll<HTMLInputElement>(".nd-count"));
+  const tipRadios = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="tip"]'));
+  const tipAmountInput = document.getElementById("ticket-tip-amount") as HTMLInputElement | null;
   const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const RECEIPT_KEY = "tickets:receipt";
 
@@ -113,10 +115,26 @@
       })
       .join(", ");
 
+  const subtotal = (): number =>
+    ticketInputs.reduce((sum, input) => sum + quantity(input) * (Number(input.dataset.price) || 0), 0);
+
+  /** The tip in dollars, to the cent: a share of the order, or the amount typed; null when the amount typed isn't one. */
+  const tip = (): number | null => {
+    const choice = tipRadios.find((radio) => radio.checked)?.value ?? "0";
+    if (choice !== "other") return Math.round(subtotal() * (Number(choice) || 0)) / 100;
+    const raw = (tipAmountInput?.value ?? "").replace(/[$,\s]/g, "");
+    if (!raw) return 0;
+    const amount = Number(raw);
+    return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) / 100 : null;
+  };
+
   const updateTotal = () => {
     for (const input of ticketInputs) input.value = String(quantity(input));
-    const total = ticketInputs.reduce((sum, input) => sum + quantity(input) * (Number(input.dataset.price) || 0), 0);
-    byId("ticket-total").textContent = total ? `Total · ${money(total)}` : "";
+    const tickets = subtotal();
+    const gratuity = tip() ?? 0;
+    byId("ticket-total").textContent = tickets
+      ? `Total · ${money(tickets + gratuity)}${gratuity ? ` incl. ${money(gratuity)} tip` : ""}`
+      : "";
     if (seated) updateSeatings();
   };
 
@@ -190,6 +208,15 @@
       updateTotal();
     }),
   );
+  tipRadios.forEach((radio) =>
+    radio.addEventListener("change", () => {
+      const other = radio.value === "other";
+      byId("ticket-tip-custom").hidden = !other;
+      if (other) tipAmountInput?.focus();
+      updateTotal();
+    }),
+  );
+  tipAmountInput?.addEventListener("input", updateTotal);
 
   const applySpots = (left: number | null | undefined) => {
     spotsLeft = typeof left === "number" ? Math.max(0, left) : null;
@@ -258,6 +285,12 @@
       showRefusal("Pick a seating.");
       return;
     }
+    const gratuity = tip();
+    if (gratuity == null) {
+      showRefusal("That tip doesn't look right.");
+      tipAmountInput?.focus();
+      return;
+    }
 
     const tickets: Record<string, number> = {};
     for (const input of ticketInputs) {
@@ -271,6 +304,7 @@
       email: byId<HTMLInputElement>("ticket-email").value,
       phone: byId<HTMLInputElement>("ticket-phone").value,
       ...(seating ? { seating } : {}),
+      ...(gratuity ? { tip: gratuity } : {}),
     };
     const summary = seating ? `${describe()} at the ${formatTime(seating)} seating` : describe();
     remember({ event: section.dataset.event ?? "", name, summary });

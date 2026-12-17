@@ -216,6 +216,7 @@ const carrier: Carrier = async (params, body, objects, site) => {
         guest: name.slice(0, 255),
         phone,
         order: summary.slice(0, 255),
+        ...(selection.tip > 0 ? { tip: selection.tip.toFixed(2) } : {}),
         ...(seat ? { seating: seat.seating, table: seat.table } : {}),
       },
       idempotencyKey: token,

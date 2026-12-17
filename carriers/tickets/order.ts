@@ -15,10 +15,12 @@ export type Menu = {
   maxPerTicket: number;
   /** Null when the event takes any number of guests. */
   maxGuests: number | null;
+  /** Whether the order asks for a tip. */
+  tips: boolean;
 };
 
-/** How many of each ticket, by its position in event.ticket. */
-export type Selection = { tickets: number[] };
+/** How many of each ticket, by its position in event.ticket, and the tip in dollars. */
+export type Selection = { tickets: number[]; tip: number };
 
 const text = (value: unknown): string =>
   typeof value === "string" ? value.trim() : typeof value === "number" ? String(value) : "";
@@ -38,6 +40,7 @@ export const readMenu = (event: EventObject): Menu => ({
   maxPerTicket:
     event.max_per_ticket != null && event.max_per_ticket >= 1 ? Math.floor(event.max_per_ticket) : 10,
   maxGuests: event.max_guests != null && event.max_guests >= 1 ? Math.floor(event.max_guests) : null,
+  tips: event.tips === true,
 });
 
 /** `"event/film-studies"` or `"film-studies"` → that event. */
@@ -85,6 +88,10 @@ export const isOnSale = (event: EventObject, now: Date = new Date()): boolean =>
   return stamp != null && now < localInstant(stamp);
 };
 
+/** The tickets' total at the page's prices, in dollars. */
+const subtotal = (menu: Menu, tickets: number[]): number =>
+  tickets.reduce((sum, count, index) => sum + count * (menu.tickets[index]?.price ?? 0), 0);
+
 export const parseSelection = (fields: Record<string, unknown>, menu: Menu): Selection | { error: string } => {
   const counts = fields.tickets && typeof fields.tickets === "object" ? (fields.tickets as Record<string, unknown>) : {};
   const tickets = menu.tickets.map(() => 0);
@@ -103,7 +110,14 @@ export const parseSelection = (fields: Record<string, unknown>, menu: Menu): Sel
   if (!tickets.some((count, index) => count > 0 && !menu.tickets[index].addOn)) {
     return { error: tickets.some((count) => count > 0) ? "Add a ticket for each guest too." : "Pick at least one ticket." };
   }
-  return { tickets };
+  let tip = 0;
+  if (menu.tips && fields.tip != null && fields.tip !== "") {
+    const amount = Number(typeof fields.tip === "string" ? fields.tip.replace(/[$,\s]/g, "") : fields.tip);
+    if (!Number.isFinite(amount) || amount < 0) return { error: "That tip doesn't look right." };
+    tip = Math.round(amount * 100) / 100;
+    if (tip > subtotal(menu, tickets)) return { error: "That tip is more than the order — check the amount and try again." };
+  }
+  return { tickets, tip };
 };
 
 /** Guests in the order: every ticket but the add-ons. */
@@ -159,18 +173,23 @@ export const checkoutItems = (menu: Menu, selection: Selection, note = ""): Carr
         : { name: ticket.name, amount: cents(ticket.price), quantity },
     );
   });
+  if (selection.tip > 0) items.push({ name: "Tip", amount: cents(selection.tip), quantity: 1, taxExempt: true });
   if (note && items.length) items[0] = { ...items[0], note: note.slice(0, NOTE_LENGTH) };
   return items;
 };
 
-/** e.g. "2 Admissions, 1 Student, 1 Sake Bottle". */
+const formatDollars = (amount: number): string =>
+  Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+
+/** e.g. "2 Admissions, 1 Student, 1 Sake Bottle, $32 tip". */
 export const describeSelection = (menu: Menu, selection: Selection): string =>
-  menu.tickets
-    .flatMap((ticket, index) => {
+  [
+    ...menu.tickets.flatMap((ticket, index) => {
       const quantity = selection.tickets[index] ?? 0;
       return quantity ? [`${quantity} ${ticket.name}${quantity === 1 ? "" : "s"}`] : [];
-    })
-    .join(", ");
+    }),
+    ...(selection.tip > 0 ? [`${formatDollars(selection.tip)} tip`] : []),
+  ].join(", ");
 
 export const e164 = (value: string): string | null => {
   const trimmed = value.trim();

@@ -272,6 +272,8 @@ export interface EventObject {
   /** The object's `order`, or null when it is unordered. */
   order: number | null;
   title: string | null;
+  /** keeps the event off the home page and out of search engines; its page still works for anyone with the link */
+  draft: boolean | null;
   /** "2026-12-05 18:00:00", in Yucca Valley time. Online tickets close once it starts. */
   starts: string | null;
   /** the original date when an event has been postponed; the home page and the event's page show it struck through before starts */
@@ -285,7 +287,8 @@ export interface EventObject {
   rsvp_label: string | null;
   /**
    * dresses the event's page; "shabu" puts it on a wagyu-pink wall with steaming donabes and falling mushrooms and
-   * napa cabbage. Blank for the plain page.
+   * napa cabbage; "ball-drop" makes it a black-tie ballroom, with mirror balls dropping in on their cables, searchlights
+   * and gold confetti. Blank for the plain page.
    */
   theme: string | null;
   /**
@@ -295,6 +298,8 @@ export interface EventObject {
   max_per_ticket: number | null;
   /** how many guests the event takes online: every ticket is one guest; blank or 0 for no limit */
   max_guests: number | null;
+  /** asks for a tip with the order — 18%, 20% or 25% of it, or an amount the guest types — charged as its own line */
+  tips: boolean | null;
   /**
    * Seated events — with a [event.seating], each order is one party booked into one table at a seating,
    * by the dinner's party sizes (dinner.max_party and large_party_min): 1–2 guests at a 2-top, 3–4 at a
@@ -313,6 +318,11 @@ export interface EventObject {
    */
   ticket: EventTicketObject[];
   /**
+   * The lineup, a fanned stack of 4:5 photo cards under the summary that guests swipe through, in this order. role
+   * is a short billing such as "Host" or "DJ"; link is where to follow them, e.g. their Instagram.
+   */
+  performer: EventPerformerObject[];
+  /**
    * A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at
    * its time.
    */
@@ -330,6 +340,25 @@ export interface EventTicketObject {
   description: string | null;
   price: number | null;
   variant_id: string | null;
+  /**
+   * an extra for the order rather than a guest, e.g. a bottle of sake for the table: it isn't counted as a guest,
+   * and an order needs a guest ticket with it
+   */
+  add_on: boolean | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * The lineup, a fanned stack of 4:5 photo cards under the summary that guests swipe through, in this order. role
+ * is a short billing such as "Host" or "DJ"; link is where to follow them, e.g. their Instagram.
+ */
+export interface EventPerformerObject {
+  name: string | null;
+  role: string | null;
+  photo: ArchivalFile | null;
+  photo_alt: string | null;
+  bio: string | null;
+  link: string | null;
 }
 
 // Child objects are read from their parent's file, so they have no path/order.
@@ -339,6 +368,94 @@ export interface EventTicketObject {
  */
 export interface EventSeatingObject {
   time: string | null;
+}
+
+/**
+ * The Christmas Eve Holiday Bazaar page, /holiday-bazaar. As the schedule scrolls by, the sky moves through the day.
+ * Everything on it with a price can be ordered there: carriers/bazaar and pages/holiday-bazaar.liquid both read these.
+ */
+export interface HolidayBazaarObject {
+  /** `<object name>/<file name>` this object was read from. */
+  path: string;
+  /** The object's `order`, or null when it is unordered. */
+  order: number | null;
+  title: string | null;
+  /** "2026-12-24 08:00:00", in Yucca Valley time; the page shows the day and the hours from these */
+  starts: string | null;
+  ends: string | null;
+  /** when online orders stop, in Yucca Valley time; blank stops them when the bazaar opens */
+  orders_close: string | null;
+  /** the most of each thing one order can take; 10 when blank */
+  max_per_item: number | null;
+  blurb: string | null;
+  /** shown under the schedule, e.g. that workshop spots are limited */
+  reserve_note: string | null;
+  /** the flyer, used for link previews */
+  flyer: ArchivalFile | null;
+  /** the day's food and drink, e.g. Lunch / 11am – 3pm */
+  service: HolidayBazaarServiceObject[];
+  /**
+   * On offer all day, in order. Something with a price can be ordered online, and price is what the page shows.
+   * With variant_id set, checkout charges that item variation's price in the site's connected payment account, so
+   * keep the two in step; blank charges a plain line at price. spots is how many are sold online: blank for no limit.
+   * taxed shows "+ tax" by the price; the tax itself is set on the item in the payment account.
+   */
+  all_day: HolidayBazaarAllDayObject[];
+  /** the cookies in the case for the build-your-own cookie box */
+  cookie: HolidayBazaarCookieObject[];
+  /**
+   * The scheduled programming, in order; time is shown as written, e.g. "3 – 4pm". light is the sky the page takes
+   * on while it's on screen. price, variant_id, spots and taxed work as they do for all_day.
+   */
+  happening: HolidayBazaarHappeningObject[];
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/** the day's food and drink, e.g. Lunch / 11am – 3pm */
+export interface HolidayBazaarServiceObject {
+  label: string | null;
+  time: string | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * On offer all day, in order. Something with a price can be ordered online, and price is what the page shows.
+ * With variant_id set, checkout charges that item variation's price in the site's connected payment account, so
+ * keep the two in step; blank charges a plain line at price. spots is how many are sold online: blank for no limit.
+ * taxed shows "+ tax" by the price; the tax itself is set on the item in the payment account.
+ */
+export interface HolidayBazaarAllDayObject {
+  name: string | null;
+  price: number | null;
+  /** follows the price, e.g. "for 12" */
+  price_note: string | null;
+  description: string | null;
+  variant_id: string | null;
+  spots: number | null;
+  taxed: boolean | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/** the cookies in the case for the build-your-own cookie box */
+export interface HolidayBazaarCookieObject {
+  name: string | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * The scheduled programming, in order; time is shown as written, e.g. "3 – 4pm". light is the sky the page takes
+ * on while it's on screen. price, variant_id, spots and taxed work as they do for all_day.
+ */
+export interface HolidayBazaarHappeningObject {
+  time: string | null;
+  title: string | null;
+  host: string | null;
+  price: number | null;
+  description: string | null;
+  light: "morning" | "midday" | "golden" | "dusk" | "night" | null;
+  variant_id: string | null;
+  spots: number | null;
+  taxed: boolean | null;
 }
 
 /**
@@ -455,6 +572,11 @@ export interface ArchivalObjects {
    * The file name is the event's page, so objects/event/film-studies.toml is /event/film-studies.
    */
   event: EventObject[];
+  /**
+   * The Christmas Eve Holiday Bazaar page, /holiday-bazaar. As the schedule scrolls by, the sky moves through the day.
+   * Everything on it with a price can be ordered there: carriers/bazaar and pages/holiday-bazaar.liquid both read these.
+   */
+  holiday_bazaar: HolidayBazaarObject;
   /**
    * Film Studies: one film a month. Nothing renders these while no screening is scheduled; tickets to a
    * screening are sold from its event (see [event.ticket]).

@@ -272,6 +272,8 @@ export interface EventObject {
   /** The object's `order`, or null when it is unordered. */
   order: number | null;
   title: string | null;
+  /** keeps the event off the home page and out of search engines; its page still works for anyone with the link */
+  draft: boolean | null;
   /** "2026-12-05 18:00:00", in Yucca Valley time. Online tickets close once it starts. */
   starts: string | null;
   /** the original date when an event has been postponed; the home page and the event's page show it struck through before starts */
@@ -285,7 +287,8 @@ export interface EventObject {
   rsvp_label: string | null;
   /**
    * dresses the event's page; "shabu" puts it on a wagyu-pink wall with steaming donabes and falling mushrooms and
-   * napa cabbage. Blank for the plain page.
+   * napa cabbage; "ball-drop" makes it a black-tie ballroom, with mirror balls dropping in on their cables, searchlights
+   * and gold confetti. Blank for the plain page.
    */
   theme: string | null;
   /**
@@ -295,6 +298,8 @@ export interface EventObject {
   max_per_ticket: number | null;
   /** how many guests the event takes online: every ticket is one guest; blank or 0 for no limit */
   max_guests: number | null;
+  /** asks for a tip with the order — 18%, 20% or 25% of it, or an amount the guest types — charged as its own line */
+  tips: boolean | null;
   /**
    * Seated events — with a [event.seating], each order is one party booked into one table at a seating,
    * by the dinner's party sizes (dinner.max_party and large_party_min): 1–2 guests at a 2-top, 3–4 at a
@@ -312,7 +317,15 @@ export interface EventObject {
    * blank charges a plain line at price.
    */
   ticket: EventTicketObject[];
-  /** A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at its time. */
+  /**
+   * The lineup, a fanned stack of 4:5 photo cards under the summary that guests swipe through, in this order. role
+   * is a short billing such as "Host" or "DJ"; link is where to follow them, e.g. their Instagram.
+   */
+  performer: EventPerformerObject[];
+  /**
+   * A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at
+   * its time.
+   */
   seating: EventSeatingObject[];
 }
 
@@ -334,7 +347,25 @@ export interface EventTicketObject {
   add_on: boolean | null;
 }
 
-/** A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at its time. */
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * The lineup, a fanned stack of 4:5 photo cards under the summary that guests swipe through, in this order. role
+ * is a short billing such as "Host" or "DJ"; link is where to follow them, e.g. their Instagram.
+ */
+export interface EventPerformerObject {
+  name: string | null;
+  role: string | null;
+  photo: ArchivalFile | null;
+  photo_alt: string | null;
+  bio: string | null;
+  link: string | null;
+}
+
+// Child objects are read from their parent's file, so they have no path/order.
+/**
+ * A seating of a seated event: "17:30", on the day starts names. Online booking for a seating closes at
+ * its time.
+ */
 export interface EventSeatingObject {
   time: string | null;
 }

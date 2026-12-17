@@ -109,7 +109,19 @@
           <input class="nd-input" type="tel" id="ticket-phone" name="phone" placeholder="(   )   -    " required autocomplete="tel" />
         </div>
 
-        <p class="nd-ticket-total" id="ticket-total" aria-live="polite"></p>
+        {% if event.tips %}<div class="nd-field" id="ticket-tip">
+          <span class="nd-label" id="ticket-tip-label">Tip</span>
+          <div class="nd-pills" role="radiogroup" aria-labelledby="ticket-tip-label">
+            {% assign tip_choices = '0,18,20,25,other' | split: ',' %}{% for choice in tip_choices %}<input class="nd-pill-radio" type="radio" name="tip" id="ticket-tip-{{ choice }}" value="{{ choice }}"{% if forloop.first %} checked{% endif %} />
+            <label class="nd-pill" for="ticket-tip-{{ choice }}">{% if choice == '0' %}None{% elsif choice == 'other' %}Other{% else %}{{ choice }}<span class="nd-pill-unit">%</span>{% endif %}</label>
+            {% endfor %}
+          </div>
+          <div class="nd-tip-custom" id="ticket-tip-custom" hidden>
+            <label class="nd-label" for="ticket-tip-amount">Tip amount</label>
+            <input class="nd-input nd-input--short" type="text" id="ticket-tip-amount" placeholder="$0" inputmode="decimal" autocomplete="off" />
+          </div>
+        </div>
+        {% endif %}<p class="nd-ticket-total" id="ticket-total" aria-live="polite"></p>
         <button class="nd-submit" type="submit">Continue to payment</button>
         <p class="nd-field-note nd-pay-note">You'll pay on our secure checkout, then come right back here.</p>
         <p class="nd-field-error nd-refusal" id="ticket-refusal" role="alert"></p>

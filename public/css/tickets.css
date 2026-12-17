@@ -100,6 +100,16 @@
   outline-offset: -0.125rem;
 }
 
+.nd-pill-unit {
+  font-family: var(--sans);
+  font-size: 0.85em;
+  letter-spacing: 0;
+}
+
+.nd-tip-custom {
+  margin-top: 0.75rem;
+}
+
 .nd-ticket-total {
   min-height: 1.5em;
   margin-bottom: 0.6rem;

@@ -28,13 +28,16 @@ const event = (path: string, starts: string): EventObject => ({
   image_alt: null,
   rsvp_url: null,
   rsvp_label: null,
+  draft: null,
   theme: null,
   max_per_ticket: 4,
   max_guests: 50,
+  tips: null,
   two_tops: null,
   four_tops: null,
   communal_tables: null,
   seating: [],
+  performer: [],
   ticket: [
     { name: "Admission", description: null, price: 15, variant_id: "", add_on: null },
     { name: "Unpriced", description: null, price: null, variant_id: "", add_on: null },
@@ -82,7 +85,7 @@ test("findEvent", () => {
 
 test("parseSelection", () => {
   const menu = readMenu(studies);
-  assert.deepEqual(parseSelection({ tickets: { 0: 2 } }, menu), { tickets: [2, 0] });
+  assert.deepEqual(parseSelection({ tickets: { 0: 2 } }, menu), { tickets: [2, 0], tip: 0 });
   assert.ok("error" in parseSelection({ tickets: {} }, menu));
   assert.ok("error" in parseSelection({}, menu));
   assert.ok("error" in parseSelection({ tickets: { 0: 5 } }, menu));
@@ -93,10 +96,10 @@ test("parseSelection", () => {
 
 test("checkoutItems sell variants where set, and price the rest here", () => {
   const menu = readMenu(studies);
-  const selection = { tickets: [2, 0] };
+  const selection = { tickets: [2, 0], tip: 0 };
   assert.deepEqual(checkoutItems(menu, selection), [{ name: "Admission", amount: 1500, quantity: 2 }]);
   const sold = readMenu({ ...studies, ticket: [{ ...studies.ticket[0], variant_id: "VAR" }] });
-  assert.deepEqual(checkoutItems(sold, { tickets: [2] }, "Film Studies · Ada"), [
+  assert.deepEqual(checkoutItems(sold, { tickets: [2], tip: 0 }, "Film Studies · Ada"), [
     { variant: "VAR", quantity: 2, note: "Film Studies · Ada" },
   ]);
   assert.equal(describeSelection(menu, selection), "2 Admissions");
@@ -108,7 +111,7 @@ test("an add-on is a line of its own, but not a guest", () => {
     ticket: [...studies.ticket, { name: "Sake Bottle", description: null, price: 20, variant_id: "", add_on: true }],
   });
   const selection = parseSelection({ tickets: { 0: 3, 2: 1 } }, menu);
-  assert.deepEqual(selection, { tickets: [3, 0, 1] });
+  assert.deepEqual(selection, { tickets: [3, 0, 1], tip: 0 });
   if ("error" in selection) return;
   assert.equal(guestCount(menu, selection), 3);
   assert.deepEqual(checkoutItems(menu, selection), [
@@ -117,6 +120,24 @@ test("an add-on is a line of its own, but not a guest", () => {
   ]);
   assert.equal(describeSelection(menu, selection), "3 Admissions, 1 Sake Bottle");
   assert.deepEqual(parseSelection({ tickets: { 2: 1 } }, menu), { error: "Add a ticket for each guest too." });
+});
+
+test("a tip is its own line, only on an event that asks for one, and at most the order", () => {
+  const tipping = readMenu({ ...studies, tips: true });
+  const selection = parseSelection({ tickets: { 0: 2 }, tip: "$6.004" }, tipping);
+  assert.deepEqual(selection, { tickets: [2, 0], tip: 6 });
+  if ("error" in selection) return;
+  assert.deepEqual(checkoutItems(tipping, selection, "Ada"), [
+    { name: "Admission", amount: 1500, quantity: 2, note: "Ada" },
+    { name: "Tip", amount: 600, quantity: 1, taxExempt: true },
+  ]);
+  assert.equal(describeSelection(tipping, { tickets: [2, 0], tip: 5.4 }), "2 Admissions, $5.40 tip");
+  assert.deepEqual(parseSelection({ tickets: { 0: 2 }, tip: "" }, tipping), { tickets: [2, 0], tip: 0 });
+  assert.deepEqual(parseSelection({ tickets: { 0: 2 }, tip: 30 }, tipping), { tickets: [2, 0], tip: 30 });
+  assert.ok("error" in parseSelection({ tickets: { 0: 2 }, tip: 30.01 }, tipping));
+  assert.ok("error" in parseSelection({ tickets: { 0: 2 }, tip: -1 }, tipping));
+  assert.ok("error" in parseSelection({ tickets: { 0: 2 }, tip: "lots" }, tipping));
+  assert.deepEqual(parseSelection({ tickets: { 0: 2 }, tip: 6 }, readMenu(studies)), { tickets: [2, 0], tip: 0 });
 });
 
 test("guestsHeld counts paid checkouts and fresh open ones", () => {
