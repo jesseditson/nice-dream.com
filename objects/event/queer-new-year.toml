@@ -1,25 +1,23 @@
 order = 2
 title = "Freddy Retrograde's Queer New Year"
 draft = true
-starts = 2027-01-02T20:00:00.0
-ends = 2027-01-02T22:15:00.0
+starts = 2027-01-02T19:00:00.0
+ends = 2027-01-02T22:00:00.0
 summary = """
-Freddy Retrograde hosts a Queer New Year at Nice Dream, with Drag Kings, the Cactus Wine Experience and DJ Mella Tarantella.
+Freddy Retrograde hosts a Queer New Year at Nice Dream, with Alexander Angel-Couture, Hot Dog Frank, Mella Tarantella and Desert Chrome.
 
-DJ Mella Tarantella spins from 7:30, the show starts at 8, and we wrap up by 10:15.
-
-Go VIP for $25 a person: a front-row seat with table service, plus a drink ticket."""
-image_alt = "Freddy Retrograde's Queer New Year poster: Freddy in a yellow jacket, mustache and NYE headband beside a disco ball listing Drag Kings, Cactus Wine Experience and DJ Mella Tarantella. January 2, Nice Dream, 8:00."
+Doors at 7, show from 7 to 10. No cover: reserve your table through Nice Dream."""
+image_alt = "Freddy Retrograde's Queer New Year poster: sepia portraits of Alexander Angel-Couture, Hot Dog Frank, Mella Tarantella and Desert Chrome around a disco ball and Freddy in a studded jacket, over gold Art Deco lettering. Saturday, January 2, 7–10 PM, Nice Dream, no cover."
 theme = "ball-drop"
 max_guests = 20.0
 seating = []
 
 [image]
 display_type = "image"
-filename = "queer-new-year-poster.jpg"
-sha = "9eb261b98814e4ca7ce90b0d15c001d09059d5657df4268ef8d1a3978f74aaeb"
-mime = "image/jpeg"
-name = "queer-new-year-poster.jpg"
+filename = "queer-new-year-poster.png"
+sha = "0d7e8f6854d8596656c6fcf3c3d4f9bf24e9e0b1e5d877475709d628e6126d9e"
+mime = "image/png"
+name = "queer-new-year-poster.png"
 
 [[ticket]]
 description = "Front-row seating with table service, plus a drink ticket."
