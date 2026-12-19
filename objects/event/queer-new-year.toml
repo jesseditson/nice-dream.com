@@ -1,23 +1,23 @@
 order = 2
 title = "Freddy Retrograde's Queer New Year"
-draft = true
+draft = false
 starts = 2027-01-02T19:00:00.0
 ends = 2027-01-02T22:00:00.0
 summary = """
-Freddy Retrograde hosts a Queer New Year at Nice Dream, with drag artist Alexander Angel-Couture, drag king Hot Dog Frank, DJ Mella Tarantella and the pole dancers of Desert Chrome.
+Freddy Retrograde hosts a Queer New Year at Nice Dream, with drag king Hot Dog Frank, DJ Mella Tarantella, the pole dancers of Desert Chrome and a special guest to be announced.
 
 Doors at 7, show from 7 to 10. No cover: reserve your table through Nice Dream."""
-image_alt = "Freddy Retrograde's Queer New Year poster: sepia portraits of Alexander Angel-Couture, Hot Dog Frank, Mella Tarantella and Desert Chrome around a disco ball and Freddy in a studded jacket, over gold Art Deco lettering. Saturday, January 2, 7–10 PM, Nice Dream, no cover."
+image_alt = "Freddy Retrograde's Queer New Year poster: a gold star for a special guest and sepia portraits of Hot Dog Frank, Mella Tarantella and Desert Chrome around a disco ball and Freddy in a studded jacket, over gold Art Deco lettering. Saturday, January 2, 7–10 PM, Nice Dream, no cover."
 theme = "ball-drop"
 max_guests = 20.0
 seating = []
 
 [image]
 display_type = "image"
-filename = "queer-new-year-poster.png"
-sha = "0d7e8f6854d8596656c6fcf3c3d4f9bf24e9e0b1e5d877475709d628e6126d9e"
-mime = "image/png"
-name = "queer-new-year-poster.png"
+filename = "queer-new-year-poster-special-guest.jpg"
+sha = "a4afd080af2dede120f983c1a1c4f3c31dd5f81988a7aa9f6fae59427e96eafe"
+mime = "image/jpeg"
+name = "queer-new-year-poster-special-guest.jpg"
 
 [[ticket]]
 description = "Front-row seating with table service, plus a drink ticket."
@@ -37,17 +37,16 @@ mime = "image/jpeg"
 name = "freddy-retrograde-pride-ball.jpg"
 
 [[performer]]
-link = "https://instagram.com/the_alexander_couture"
-name = "Alexander Angel-Couture"
-photo_alt = "Alexander Angel-Couture on stage in a towering magenta wig and a glittering purple gown, singing into a mic with one fist raised"
-role = "Drag Artist"
+name = "Special Guest"
+photo_alt = "A gold star glowing in a spotlight"
+role = "To Be Announced"
 
 [performer.photo]
 display_type = "image"
-filename = "alexander-angel-couture-birthday-show.jpg"
-sha = "3172986693eb7f02bc8bd07a743333e2fabf6fe261890cb113fd203227db2a59"
-mime = "image/jpeg"
-name = "alexander-angel-couture-birthday-show.jpg"
+filename = "special-guest-star.png"
+sha = "1cb56f9aa3e641dc77b3c5bb8b8933e93d15cc7e65a913a02e8dcf48e6fa2c8d"
+mime = "image/png"
+name = "special-guest-star.png"
 
 [[performer]]
 link = "https://instagram.com/hot.dog.frank"
