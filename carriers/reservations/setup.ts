@@ -5,10 +5,10 @@
  * Sheet are formulas over Tracker, so rebuilding them loses nothing.
  */
 import type { SheetsClient } from "./google";
-import { type Rules, holdFor } from "./room";
+import { type Rules, centerIds, communalIds, holdFor } from "./room";
 import { COL, CONFIG, HOST, TABLES, TRACKER, TRACKER_COLUMNS, columnLetter } from "./sheet";
 
-const SETUP_VERSION = 6;
+const SETUP_VERSION = 7;
 
 type SheetInfo = {
   properties: { sheetId: number; title: string };
@@ -31,7 +31,7 @@ const layoutKey = (rules: Rules): string => {
     `hold=${rules.holdMinutes}`,
     `barhold=${rules.barHoldMinutes}`,
     ...rules.holdOverrides.map(({ min, max, minutes }) => `hold${min}-${max}=${minutes}`),
-    `tables=${rules.twoTops}+${rules.fourTops}@${rules.fourTopStart}+${rules.communalTables}+${rules.barSeats}`,
+    `tables=${rules.twoTops}+${rules.communalTables}+${rules.fourTops}C+${rules.barSeats}`,
     windows,
   ].join(" ");
 };
@@ -65,8 +65,8 @@ const listSheets = async (client: SheetsClient): Promise<SheetInfo[]> => {
 
 const tableIds = (rules: Rules): string[] => [
   ...Array.from({ length: rules.twoTops }, (_, index) => String(index + 1)),
-  ...Array.from({ length: rules.fourTops }, (_, index) => String(rules.fourTopStart + index)),
-  ...Array.from({ length: rules.communalTables }, (_, index) => `C${index + 1}`),
+  ...communalIds(rules),
+  ...centerIds(rules),
   ...Array.from({ length: rules.barSeats }, (_, index) => `B${index + 1}`),
 ];
 

@@ -3,10 +3,11 @@
  * and how bookings spread across the floor. Pure functions over `Rules`, so the
  * same logic prices availability and places a booking.
  *
- * Tables are "1".."N" for the 2-tops, numbered from `fourTopStart` for the
- * 4-tops, and "C1".."Cn" for the communal tables. Parties of 3 and 4 take a
- * 4-top, or adjacent 2-tops (1/2, 3/4, …) combined into one; anything larger
- * sits communal.
+ * Tables are "1".."N" for the 2-tops, the numbers after the last 2-top
+ * ("11", "12") for the communal tables, and "C1".."Cn" for the center 4-tops.
+ * Parties of 3 and 4 take a center 4-top, or adjacent 2-tops (1/2, 3/4, …)
+ * combined into one; parties of 1–2 take a center only when no 2-top is free;
+ * anything larger sits communal.
  *
  * The bar is its own area: seats "B1".."Bn", one guest each. A party only sits
  * there when it asks to, and the dining room never spills onto it.
@@ -23,8 +24,9 @@ export type Rules = {
   weekendsAhead: number;
   twoTops: number;
   firstTable: number;
+  /** Center 4-tops, "C1".."Cn". */
   fourTops: number;
-  fourTopStart: number;
+  /** Communal tables, numbered after the last 2-top. */
   communalTables: number;
   barSeats: number;
   maxParty: number;
@@ -220,6 +222,14 @@ export const servingNow = (today: string, now: number, rules: Rules): boolean =>
 export const seatingFor = (party: number): Seating =>
   party <= 2 ? "two" : party <= PAIR_SEATS ? "four" : "communal";
 
+/** The center 4-tops, in the order they're filled: "C1", "C2", … */
+export const centerIds = (rules: Rules): string[] =>
+  Array.from({ length: rules.fourTops }, (_, index) => `C${index + 1}`);
+
+/** The communal tables, numbered after the last 2-top: "11", "12" with ten 2-tops. */
+export const communalIds = (rules: Rules): string[] =>
+  Array.from({ length: rules.communalTables }, (_, index) => String(rules.twoTops + index + 1));
+
 /** The first override covering `party` wins. */
 export const holdFor = (party: number, rules: Rules): number =>
   rules.holdOverrides.find(({ min, max }) => party >= min && party <= max)?.minutes ?? rules.holdMinutes;
@@ -272,7 +282,7 @@ export const turningAt = (
   return turning;
 };
 
-// 4-top numbers aren't positions in the row of 2-tops, so only 2-tops count as neighbours.
+// Centers and communal tables aren't positions in the row of 2-tops, so only 2-tops count as neighbours.
 const distanceFrom = (table: number, taken: Set<string>, rules: Rules): number => {
   let nearest = Infinity;
   for (const id of taken) {
@@ -284,41 +294,42 @@ const distanceFrom = (table: number, taken: Set<string>, rules: Rules): number =
 
 /**
  * The tables a party of this seating should get, or null when none are free.
- * A party of 3–4 takes a 4-top while one is free and a pair of 2-tops after
- * that. 2-tops and pairs go to whichever free spot is furthest from anyone
- * already seated, ties broken toward `firstTable`, so an empty room fills from
- * the middle outward and neighbours stay as far apart as the night allows.
- * Tables in `turning` are only used when nothing else fits.
+ * A party of 3–4 takes a center 4-top while one is free and a pair of 2-tops
+ * after that. A party of 1–2 takes a 2-top, and a center only once no 2-top
+ * can seat it. 2-tops and pairs go to whichever free spot is furthest from
+ * anyone already seated, ties broken toward `firstTable`, so an empty room
+ * fills from the middle outward and neighbours stay as far apart as the night
+ * allows. Tables in `turning` are only used when nothing else of that kind
+ * fits — a turning 2-top still beats a center for a party of two.
  */
 export const assignTables = (
   seating: Seating,
   taken: Set<string>,
   rules: Rules,
   turning: Set<string> = new Set(),
-): string[] | null =>
-  (turning.size ? pickTables(seating, new Set([...taken, ...turning]), taken, rules) : null) ??
-  pickTables(seating, taken, taken, rules);
+): string[] | null => {
+  const pick = (kind: Seating | "center"): string[] | null =>
+    (turning.size ? pickTables(kind, new Set([...taken, ...turning]), taken, rules) : null) ??
+    pickTables(kind, taken, taken, rules);
+  return seating === "two" ? pick("two") ?? pick("center") : pick(seating);
+};
 
 /** `blocked` tables can't be chosen; `taken` ones are the neighbours spacing keeps away from. */
 const pickTables = (
-  seating: Seating,
+  seating: Seating | "center",
   blocked: Set<string>,
   taken: Set<string>,
   rules: Rules,
 ): string[] | null => {
-  if (seating === "communal") {
-    for (let index = 1; index <= rules.communalTables; index += 1) {
-      const id = `C${index}`;
-      if (!blocked.has(id)) return [id];
-    }
-    return null;
-  }
-
+  const firstFree = (ids: string[]): string[] | null => {
+    const id = ids.find((candidate) => !blocked.has(candidate));
+    return id ? [id] : null;
+  };
+  if (seating === "communal") return firstFree(communalIds(rules));
+  if (seating === "center") return firstFree(centerIds(rules));
   if (seating === "four") {
-    for (let index = 0; index < rules.fourTops; index += 1) {
-      const id = String(rules.fourTopStart + index);
-      if (!blocked.has(id)) return [id];
-    }
+    const center = firstFree(centerIds(rules));
+    if (center) return center;
   }
 
   const candidates: number[][] = [];
@@ -388,8 +399,9 @@ export const seatParty = (
 
 /**
  * The table a Square ticket is named for, or null when it isn't one of ours.
- * Square names the 2-tops "* 5", the bar seats "Bar 2", and the communal
- * tables by the numbers that follow the last 2-top: "11" is C1.
+ * Square names the 2-tops "* 5", the bar seats "Bar 2", the center 4-tops
+ * "C1", and the communal tables by the numbers that follow the last 2-top
+ * ("11", "12") — the same names the sheet uses.
  */
 export const tableForTicket = (ticket: string, rules: Rules): string | null => {
   const match = ticket.toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^(BAR|B|C)?(\d+)$/);
@@ -397,18 +409,16 @@ export const tableForTicket = (ticket: string, rules: Rules): string | null => {
   const area = match[1];
   const number = Number(match[2]);
   const within = (count: number): boolean => number >= 1 && number <= count;
-  if (area === "C") return within(rules.communalTables) ? `C${number}` : null;
+  if (area === "C") return within(rules.fourTops) ? `C${number}` : null;
   if (area) return within(rules.barSeats) ? `B${number}` : null;
-  if (within(rules.twoTops)) return String(number);
-  if (number >= rules.fourTopStart && number < rules.fourTopStart + rules.fourTops) return String(number);
-  return within(rules.twoTops + rules.communalTables) ? `C${number - rules.twoTops}` : null;
+  return within(rules.twoTops + rules.communalTables) ? String(number) : null;
 };
 
 /** The largest party a table or bar seat takes. */
 const seatsAt = (table: string, rules: Rules): number => {
   if (table.startsWith("B")) return 1;
-  if (table.startsWith("C")) return rules.maxParty;
-  return Number(table) <= rules.twoTops ? 2 : PAIR_SEATS;
+  if (table.startsWith("C")) return PAIR_SEATS;
+  return Number(table) <= rules.twoTops ? 2 : rules.maxParty;
 };
 
 /**
@@ -515,7 +525,6 @@ type DinnerConfig = {
   two_tops: number | null;
   first_table: number | null;
   four_tops: number | null;
-  four_top_start: number | null;
   communal_tables: number | null;
   bar_seats: number | null;
   max_party: number | null;
@@ -568,7 +577,6 @@ export const readRules = (dinner: DinnerConfig): Rules => {
     twoTops,
     firstTable: Math.min(twoTops, whole(dinner.first_table, Math.ceil(twoTops / 2))),
     fourTops: whole(dinner.four_tops, 0),
-    fourTopStart: Math.max(twoTops + 1, whole(dinner.four_top_start, twoTops + communalTables + 1)),
     communalTables,
     barSeats: whole(dinner.bar_seats, 0),
     maxParty: whole(dinner.max_party, 8),

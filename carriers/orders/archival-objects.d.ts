@@ -59,11 +59,9 @@ export interface DinnerObject {
   two_tops: number | null;
   /** the 2-top seated first on an empty night; later bookings spread out from it */
   first_table: number | null;
-  /** how many dedicated 4-tops the room has (0 until they arrive); parties of 3–4 take one before combining 2-tops */
+  /** center 4-tops, named C1, C2, …; parties of 3–4 take one before combining 2-tops, and parties of 1–2 take one only when no 2-top is free */
   four_tops: number | null;
-  /** the table number of the first 4-top; the rest count up from it */
-  four_top_start: number | null;
-  /** communal tables take parties of 5 up to max_party */
+  /** communal tables take parties of 5 up to max_party, numbered after the last 2-top (11, 12 with ten 2-tops) */
   communal_tables: number | null;
   /** seats at the bar (B1, B2, …), one guest each; booked only when a guest picks the bar, never as overflow from the dining room. 0 hides the choice */
   bar_seats: number | null;

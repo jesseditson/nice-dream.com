@@ -126,7 +126,7 @@ Everything the carrier decides with lives on the `dinner` object
 - A night listed in `[[closed_dates]]` (`date = "YYYY-MM-DD"`) is never
   offered, and nobody is told to walk in that night. The home page lists the
   upcoming ones, with their `label`, under the hours.
-- The dining room is `two_tops` 2-tops, `four_tops` 4-tops and
+- The dining room is `two_tops` 2-tops, `four_tops` center 4-tops and
   `communal_tables` communal tables, and takes parties up to `max_party`. The
   bar is `bar_seats` seats, booked only by guests who choose it. Which table or
   seats a party gets is covered under [Table assignment](#table-assignment).
@@ -149,12 +149,12 @@ rows staff type into the Tracker without one.
 | Tables | Named | Set by |
 | --- | --- | --- |
 | 2-tops | `1`–`10` | `two_tops` |
-| 4-tops | `13`, `14` | `four_tops`, numbered up from `four_top_start` |
-| Communal | `C1`, `C2` | `communal_tables` |
+| Communal | `11`, `12` | `communal_tables`, numbered after the last 2-top |
+| Center 4-tops | `C1`, `C2` | `four_tops` |
 | Bar seats | `B1`–`B4` | `bar_seats` |
 
-`four_tops` is 0 until the tables exist. Set it to 2 and tables 13 and 14 start
-taking bookings and get their own rows on the Tables tab.
+Each table has the same name on the sheet and on its Square ticket. Setting
+`four_tops` to 0 takes the centers out of the room.
 
 Two 2-tops can be pushed together to seat four, but only in the fixed pairs
 1/2, 3/4, 5/6, 7/8 and 9/10 — never 2/3 or 4/5.
@@ -167,13 +167,16 @@ turned away when the tables are gone even if the bar is empty, and the reverse.
 
 | Party | Gets |
 | --- | --- |
-| 1–2 | one 2-top |
-| 3–4 | a 4-top if one is free (`13` before `14`), otherwise a pair of 2-tops |
-| 5 up to `max_party` | a communal table (`C1` before `C2`) |
+| 1–2 | one 2-top, or a center 4-top (`C1` before `C2`) once no 2-top is free |
+| 3–4 | a center 4-top if one is free (`C1` before `C2`), otherwise a pair of 2-tops |
+| 5 up to `max_party` | a communal table (`11` before `12`) |
 | more than `max_party` | refused, and asked to email |
 
-A party is never seated at a larger kind of table than this: two people don't
-get a 4-top or a communal table, even when every 2-top is taken.
+A party of 1–2 only reaches a center when every 2-top is held for its seating;
+a [turning](#back-to-back-bookings) 2-top still counts as free and is used
+first. Seating two people at a center closes it to a 3–4 for that hold, so on a
+full night a party of four can be turned away while a pair sits at a 4-top.
+A party of 1–4 is never given a communal table.
 
 ### What a party gets at the bar
 
@@ -240,11 +243,12 @@ lists the hold for every party size, and the Tables tab uses it.
 A table is *turning* for a seating when it's free but booked right up against
 it — a booking on it ends less than `slot_minutes` before the seating starts,
 or starts less than `slot_minutes` after its hold is up. With 90-minute holds,
-a 6:00 booking on 13 makes 13 turning for 7:30, but not for 8:00.
+a 6:00 booking on C1 makes C1 turning for 7:30, but not for 8:00.
 
 A turning table is only used when nothing else can seat the party. A party of
-four at 7:30 gets 14 rather than 13, and if both 4-tops are turning it gets a
-free pair of 2-tops before either of them. Turning tables still count as free
+four at 7:30 gets C2 rather than C1, and if both centers are turning it gets a
+free pair of 2-tops before either of them. A party of two takes a turning 2-top
+before any center, and a center that isn't turning before one that is. Turning tables still count as free
 for spacing and for what the form shows as open.
 
 ### Spacing
@@ -265,27 +269,28 @@ night goes to `first_table` — table 5, or the pair 5/6.
 
 "Taken" means held at any point during the new party's hold, not only at the
 same seating time: a 7:00 party of two arriving after a 6:30 party on table 5
-is seated at table 10. Only 2-tops count as neighbours. A seated 4-top,
-communal table or bar seat doesn't push anyone away, because their numbers
-aren't positions in the row of 2-tops.
+is seated at table 10. Only 2-tops count as neighbours. A seated center,
+communal table or bar seat doesn't push anyone away, because they aren't
+positions in the row of 2-tops.
 
 On an empty night, parties booking the same seating fill the room in this
 order:
 
 | Parties of | Order |
 | --- | --- |
-| 1–2 | 5, 10, 1, 3, 7, 4, 6, 2, 8, 9 |
-| 3–4, no 4-tops | 5/6, 1/2, 9/10, 3/4, 7/8 |
-| 3–4, with 4-tops | 13, 14, 5/6, 1/2, 9/10, 3/4, 7/8 |
-| 5 and up | C1, C2 |
+| 1–2 | 5, 10, 1, 3, 7, 4, 6, 2, 8, 9, C1, C2 |
+| 3–4 | C1, C2, 5/6, 1/2, 9/10, 3/4, 7/8 |
+| 3–4, `four_tops` 0 | 5/6, 1/2, 9/10, 3/4, 7/8 |
+| 5 and up | 11, 12 |
 
 ### What spacing costs
 
 Spreading 2-tops out breaks up the pairs. Five parties of two at one seating
-take tables 5, 10, 1, 3 and 7, which leaves one table in use in every pair. A
-party of 3–4 is then turned away for that seating and the ones that overlap it,
-even though five 2-tops are empty. Once the room has 4-tops, those parties go
-to 13 and 14 first and this matters less.
+take tables 5, 10, 1, 3 and 7, which leaves one table in use in every pair.
+Without the centers, a party of 3–4 would then be turned away for that seating
+and the ones that overlap it, even though five 2-tops are empty. With them,
+those parties go to C1 and C2 first, so this only bites once both centers are
+held.
 
 ## Walk-ins
 
@@ -296,8 +301,8 @@ while a check named for it is open.
 | Square ticket | Table |
 | --- | --- |
 | `* 1`–`* 10` | the 2-tops, `1`–`10` |
-| `11`, `12` | `C1`, `C2` — communal tables take the numbers after the last 2-top |
-| `13`, `14` | the 4-tops, once `four_tops` is set |
+| `11`, `12` | the communal tables, `11`, `12` |
+| `C1`, `C2` | the center 4-tops, `C1`, `C2` |
 | `Bar 1`–`Bar 4` | `B1`–`B4` |
 
 A ticket named anything else (`Togo`, a guest's name) isn't a table and holds
@@ -442,7 +447,7 @@ miss. Keep bookings in one unbroken block.
 The carrier finds these columns by position, so moving one means changing
 `TRACKER_COLUMNS` and `COL` in `sheet.ts` to match.
 
-- **Table(s)** is what the carrier assigned — `5`, `5, 6`, `13`, `C1`, or `B1, B2`. Change it
+- **Table(s)** is what the carrier assigned — `5`, `5, 6`, `C1`, `11`, or `B1, B2`. Change it
   to move a party; the Tables and Host Sheet tabs follow.
 - **Server** and **Arrived** are for the host to fill in on the night.
 - **Status** is `booked`, `cancelled` or `left`. Cancelling gives the table back
@@ -494,7 +499,7 @@ it holds the schema, never any values.
 `npm test` runs the `*.test.ts` files with Node's built-in test runner, which
 executes the TypeScript directly and so needs Node 22.18 or newer. `room.test.ts`
 covers everything under [Table assignment](#table-assignment) — what each party
-size gets, how long a table is held, the spacing order, 4-tops, and the
+size gets, how long a table is held, the spacing order, the centers, and the
 open/closed flags the form reads — and which table a [walk-in](#walk-ins)
 holds, against a room defined in the test file.
 `notify.test.ts` covers the [booking emails](#booking-emails) against a stand-in

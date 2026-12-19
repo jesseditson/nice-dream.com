@@ -7,6 +7,8 @@ import {
   assignBarSeats,
   assignTables,
   availabilityOn,
+  centerIds,
+  communalIds,
   formatHHMM,
   holdFor,
   occupiedAt,
@@ -36,7 +38,6 @@ const room = (overrides: Partial<Config> = {}): Rules =>
     two_tops: 10,
     first_table: 5,
     four_tops: 0,
-    four_top_start: 13,
     communal_tables: 2,
     bar_seats: 4,
     max_party: 8,
@@ -156,8 +157,8 @@ describe("occupiedAt", () => {
 
   test("a booking holds its table for its own party's hold", () => {
     const rules = room({ hold_overrides: [{ parties: "6-8", hold_minutes: 150 }] });
-    const bookings = [partyOf(6, "18:00", "C1"), partyOf(2, "18:00", 5)];
-    assert.deepEqual(heldAt("20:00", bookings, rules), ["C1"]);
+    const bookings = [partyOf(6, "18:00", "11"), partyOf(2, "18:00", 5)];
+    assert.deepEqual(heldAt("20:00", bookings, rules), ["11"]);
   });
 
   test("the new seating's hold decides how far ahead it reaches", () => {
@@ -221,7 +222,7 @@ describe("hold overrides", () => {
 
   test("a longer hold closes seatings a shorter one leaves open", () => {
     const rules = room({ hold_overrides: [{ parties: "6-8", hold_minutes: 150 }] });
-    const bookings = [booking("19:30", "C1"), booking("20:00", "C2")];
+    const bookings = [booking("19:30", "11"), booking("20:00", "12")];
     assert.deepEqual(openSeatings(5, bookings, rules), ["17:30", "18:00", "18:30"]);
     assert.deepEqual(openSeatings(6, bookings, rules), ["17:30"]);
   });
@@ -232,7 +233,7 @@ describe("turningAt", () => {
     [...turningAt(bookings, THURSDAY, at(clock), rules.holdMinutes, rules)].sort();
 
   test("a table whose booking ends as the seating starts is turning", () => {
-    assert.deepEqual(turningAtClock("19:30", [booking("18:00", 13)]), ["13"]);
+    assert.deepEqual(turningAtClock("19:30", [booking("18:00", "C1")]), ["C1"]);
   });
 
   test("a table booked as the seating's hold ends is turning", () => {
@@ -240,36 +241,36 @@ describe("turningAt", () => {
   });
 
   test("a free slot between bookings is enough", () => {
-    assert.deepEqual(turningAtClock("20:00", [booking("18:00", 13)]), []);
-    assert.deepEqual(turningAtClock("17:30", [booking("19:30", 13)]), []);
+    assert.deepEqual(turningAtClock("20:00", [booking("18:00", "C1")]), []);
+    assert.deepEqual(turningAtClock("17:30", [booking("19:30", "C1")]), []);
   });
 
   test("overlapping bookings are held, not turning", () => {
-    assert.deepEqual(turningAtClock("19:00", [booking("18:00", 13)]), []);
+    assert.deepEqual(turningAtClock("19:00", [booking("18:00", "C1")]), []);
   });
 
   test("each booking ends after its own party's hold", () => {
     const rules = room({ hold_overrides: [{ parties: "3-4", hold_minutes: 60 }] });
-    assert.deepEqual(turningAtClock("19:00", [partyOf(4, "18:00", 13)], rules), ["13"]);
-    assert.deepEqual(turningAtClock("19:30", [partyOf(4, "18:00", 13)], rules), []);
+    assert.deepEqual(turningAtClock("19:00", [partyOf(4, "18:00", "C1")], rules), ["C1"]);
+    assert.deepEqual(turningAtClock("19:30", [partyOf(4, "18:00", "C1")], rules), []);
   });
 
   test("bookings on another date don't turn anything", () => {
-    assert.deepEqual(turningAtClock("19:30", [{ ...booking("18:00", 13), date: WEDNESDAY }]), []);
+    assert.deepEqual(turningAtClock("19:30", [{ ...booking("18:00", "C1"), date: WEDNESDAY }]), []);
   });
 });
 
 describe("assignTables avoiding back-to-back bookings", () => {
   test("a party of 3–4 takes the other 4-top rather than turning one", () => {
-    assert.deepEqual(assignTables("four", taken(), withFourTops(), taken(13)), ["14"]);
+    assert.deepEqual(assignTables("four", taken(), withFourTops(), taken("C1")), ["C2"]);
   });
 
   test("prefers a pair of 2-tops to turning a 4-top", () => {
-    assert.deepEqual(assignTables("four", taken(), withFourTops(), taken(13, 14)), ["5", "6"]);
+    assert.deepEqual(assignTables("four", taken(), withFourTops(), taken("C1", "C2")), ["5", "6"]);
   });
 
   test("turns a table when nothing else is free", () => {
-    assert.deepEqual(assignTables("four", taken(14, 1, 3, 5, 7, 9), withFourTops(), taken(13)), ["13"]);
+    assert.deepEqual(assignTables("four", taken("C2", 1, 3, 5, 7, 9), withFourTops(), taken("C1")), ["C1"]);
     assert.deepEqual(assignTables("two", taken(1, 2, 3, 4, 6, 7, 8, 9, 10), room(), taken(5)), ["5"]);
   });
 
@@ -282,11 +283,11 @@ describe("assignTables avoiding back-to-back bookings", () => {
   });
 
   test("communal parties take the other communal table", () => {
-    assert.deepEqual(assignTables("communal", taken(), room(), taken("C1")), ["C2"]);
+    assert.deepEqual(assignTables("communal", taken(), room(), taken("11")), ["12"]);
   });
 
   test("seatParty steers a later dining party off the earlier one's table", () => {
-    const bookings = [booking("18:00", 13)];
+    const bookings = [booking("18:00", "C1")];
     const rules = withFourTops();
     const at730 = at("19:30");
     const tables = seatParty(
@@ -296,7 +297,7 @@ describe("assignTables avoiding back-to-back bookings", () => {
       rules,
       turningAt(bookings, THURSDAY, at730, rules.holdMinutes, rules),
     );
-    assert.deepEqual(tables, ["14"]);
+    assert.deepEqual(tables, ["C2"]);
   });
 });
 
@@ -334,14 +335,48 @@ describe("assignTables for parties of 1–2", () => {
     assert.equal(assignTables("two", taken(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), room()), null);
   });
 
-  test("never falls back to a 4-top or a communal table", () => {
+  test("takes a center 4-top once every 2-top is held", () => {
     const full = taken(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-    assert.equal(assignTables("two", full, withFourTops()), null);
+    assert.deepEqual(assignTables("two", full, withFourTops()), ["C1"]);
+    assert.deepEqual(assignTables("two", taken(...full, "C1"), withFourTops()), ["C2"]);
+  });
+
+  test("never takes a center while a 2-top is free", () => {
+    assert.deepEqual(assignTables("two", taken(1, 2, 3, 4, 5, 6, 7, 8, 9), withFourTops()), ["10"]);
+  });
+
+  test("a turning 2-top still beats a center", () => {
+    const rules = withFourTops();
+    assert.deepEqual(assignTables("two", taken(1, 2, 3, 4, 5, 6, 7, 8, 9), rules, taken(10)), ["10"]);
+  });
+
+  test("prefers a center that isn't turning", () => {
+    const full = taken(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+    assert.deepEqual(assignTables("two", full, withFourTops(), taken("C1")), ["C2"]);
+  });
+
+  test("the form keeps parties of two open on the centers, which closes them to 3–4", () => {
+    const rules = withFourTops();
+    const twoTops = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((table) => booking("18:00", table));
+    const centerForTwo = [...twoTops, booking("18:00", "C1")];
+    assert.ok(openSeatings("two", twoTops, rules).includes("18:00"));
+    assert.ok(openSeatings("four", twoTops, rules).includes("18:00"));
+    assert.ok(openSeatings("two", centerForTwo, rules).includes("18:00"));
+    assert.ok(openSeatings("four", centerForTwo, rules).includes("18:00"));
+    const bothCenters = [...centerForTwo, booking("18:00", "C2")];
+    assert.ok(!openSeatings("two", bothCenters, rules).includes("18:00"));
+    assert.ok(!openSeatings("four", bothCenters, rules).includes("18:00"));
+  });
+
+  test("never falls back to a communal table", () => {
+    const full = taken(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+    assert.equal(assignTables("two", full, room()), null);
+    assert.equal(assignTables("two", taken(...full, "C1", "C2"), withFourTops()), null);
   });
 
   test("4-tops and communal tables are not neighbours", () => {
-    assert.deepEqual(assignTables("two", taken(13, 14, "C1", "C2"), withFourTops()), ["5"]);
-    assert.deepEqual(assignTables("two", taken(5, 13), withFourTops()), ["10"]);
+    assert.deepEqual(assignTables("two", taken("C1", "C2", "11", "12"), withFourTops()), ["5"]);
+    assert.deepEqual(assignTables("two", taken(5, "C1"), withFourTops()), ["10"]);
   });
 
   test("respects the number of 2-tops", () => {
@@ -381,21 +416,21 @@ describe("assignTables for parties of 3–4, combining 2-tops", () => {
 
 describe("assignTables for parties of 3–4, with 4-tops", () => {
   test("takes the first 4-top before combining 2-tops", () => {
-    assert.deepEqual(assignTables("four", taken(), withFourTops()), ["13"]);
+    assert.deepEqual(assignTables("four", taken(), withFourTops()), ["C1"]);
   });
 
   test("takes the next 4-top when the first is held", () => {
-    assert.deepEqual(assignTables("four", taken(13), withFourTops()), ["14"]);
+    assert.deepEqual(assignTables("four", taken("C1"), withFourTops()), ["C2"]);
   });
 
   test("falls back to a pair once the 4-tops are held", () => {
-    assert.deepEqual(assignTables("four", taken(13, 14), withFourTops()), ["5", "6"]);
+    assert.deepEqual(assignTables("four", taken("C1", "C2"), withFourTops()), ["5", "6"]);
   });
 
   test("fills 4-tops first, then pairs", () => {
     assert.deepEqual(fillOrder("four", withFourTops()), [
-      "13",
-      "14",
+      "C1",
+      "C2",
       "5/6",
       "1/2",
       "9/10",
@@ -405,16 +440,16 @@ describe("assignTables for parties of 3–4, with 4-tops", () => {
   });
 
   test("a 4-top seats a party when every pair is broken up", () => {
-    assert.deepEqual(assignTables("four", taken(5, 10, 1, 3, 7), withFourTops()), ["13"]);
+    assert.deepEqual(assignTables("four", taken(5, 10, 1, 3, 7), withFourTops()), ["C1"]);
   });
 
   test("returns null when 4-tops and pairs are all gone", () => {
-    assert.equal(assignTables("four", taken(5, 10, 1, 3, 7, 13, 14), withFourTops()), null);
+    assert.equal(assignTables("four", taken(5, 10, 1, 3, 7, "C1", "C2"), withFourTops()), null);
   });
 
-  test("4-tops are numbered up from four_top_start", () => {
-    const rules = room({ four_tops: 3, four_top_start: 21 });
-    assert.deepEqual(fillOrder("four", rules).slice(0, 3), ["21", "22", "23"]);
+  test("center 4-tops are named C1, C2, …", () => {
+    const rules = room({ four_tops: 3 });
+    assert.deepEqual(fillOrder("four", rules).slice(0, 3), ["C1", "C2", "C3"]);
   });
 
   test("no 4-tops exist while four_tops is 0", () => {
@@ -424,24 +459,24 @@ describe("assignTables for parties of 3–4, with 4-tops", () => {
 
 describe("assignTables for parties of 5 and up", () => {
   test("takes communal tables in order", () => {
-    assert.deepEqual(fillOrder("communal", room()), ["C1", "C2"]);
+    assert.deepEqual(fillOrder("communal", room()), ["11", "12"]);
   });
 
   test("takes the second table when the first is held", () => {
-    assert.deepEqual(assignTables("communal", taken("C1"), room()), ["C2"]);
+    assert.deepEqual(assignTables("communal", taken("11"), room()), ["12"]);
   });
 
   test("returns null when the communal tables are held, whatever else is free", () => {
-    assert.equal(assignTables("communal", taken("C1", "C2"), withFourTops()), null);
+    assert.equal(assignTables("communal", taken("11", "12"), withFourTops()), null);
   });
 
   test("respects the number of communal tables", () => {
-    assert.deepEqual(fillOrder("communal", room({ communal_tables: 1 })), ["C1"]);
+    assert.deepEqual(fillOrder("communal", room({ communal_tables: 1 })), ["11"]);
   });
 });
 
 describe("assignBarSeats", () => {
-  const everyTable = taken(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, "C1", "C2");
+  const everyTable = taken(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "C1", "C2", "11", "12");
 
   test("a solo guest takes the first seat", () => {
     assert.deepEqual(assignBarSeats(1, taken(), room()), ["B1"]);
@@ -501,13 +536,13 @@ describe("assignBarSeats", () => {
 });
 
 describe("seatParty", () => {
-  const diningFull = taken(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "C1", "C2");
+  const diningFull = taken(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "11", "12");
   const barFull = taken("B1", "B2", "B3", "B4");
 
   test("seats a dining-room party at a table", () => {
     assert.deepEqual(seatParty("dining", 2, taken(), room()), ["5"]);
     assert.deepEqual(seatParty("dining", 4, taken(), room()), ["5", "6"]);
-    assert.deepEqual(seatParty("dining", 6, taken(), room()), ["C1"]);
+    assert.deepEqual(seatParty("dining", 6, taken(), room()), ["11"]);
   });
 
   test("seats a bar party at the bar", () => {
@@ -538,8 +573,8 @@ describe("seatParty", () => {
 describe("availabilityOn", () => {
   const busyNight = [
     ...[5, 10, 1, 3, 7].map((table) => booking("18:30", table)),
-    booking("19:00", "C1"),
-    booking("19:00", "C2"),
+    booking("19:00", "11"),
+    booking("19:00", "12"),
   ];
   const everySeating = ["17:30", "18:00", "18:30", "19:00", "19:30", "20:00"];
 
@@ -645,20 +680,24 @@ describe("tableForTicket", () => {
   });
 
   test("the numbers after the last 2-top are the communal tables", () => {
-    assert.equal(tableForTicket("11", room()), "C1");
-    assert.equal(tableForTicket("12", room()), "C2");
+    assert.equal(tableForTicket("11", room()), "11");
+    assert.equal(tableForTicket("12", room()), "12");
     assert.equal(tableForTicket("13", room()), null);
+    assert.equal(tableForTicket("13", withFourTops()), null);
+    assert.equal(tableForTicket("11", room({ two_tops: 8 })), null);
+    assert.equal(tableForTicket("9", room({ two_tops: 8 })), "9");
   });
 
-  test("a 4-top keeps its own number", () => {
-    assert.equal(tableForTicket("13", withFourTops()), "13");
-    assert.equal(tableForTicket("14", withFourTops()), "14");
-    assert.equal(tableForTicket("11", room({ four_tops: 2, four_top_start: 11 })), "11");
+  test("C1, C2 are the center 4-tops, while they exist", () => {
+    assert.equal(tableForTicket("C1", withFourTops()), "C1");
+    assert.equal(tableForTicket("c 2", withFourTops()), "C2");
+    assert.equal(tableForTicket("C1", room()), null);
+    assert.equal(tableForTicket("C3", withFourTops()), null);
   });
 
   test("takes the Tracker's own names too", () => {
     assert.equal(tableForTicket("7", room()), "7");
-    assert.equal(tableForTicket("C2", room()), "C2");
+    assert.equal(tableForTicket("12", room()), "12");
     assert.equal(tableForTicket("B3", room()), "B3");
   });
 
@@ -679,7 +718,7 @@ describe("walkInAt", () => {
 
   test("assumes the table is full", () => {
     assert.equal(walkIn("* 5", "18:00")?.party, 2);
-    assert.equal(walkIn("13", "18:00", withFourTops())?.party, 4);
+    assert.equal(walkIn("C1", "18:00", withFourTops())?.party, 4);
     assert.equal(walkIn("11", "18:00")?.party, 8);
     assert.equal(walkIn("Bar 2", "18:00")?.party, 1);
   });
@@ -701,7 +740,7 @@ describe("walkInAt", () => {
   test("the hold follows the party-size overrides", () => {
     const rules = room({ hold_overrides: [{ parties: "6+", hold_minutes: 150 }] });
     assert.equal(walkIn("* 5", "15:30", rules), null);
-    assert.deepEqual(walkIn("11", "15:30", rules)?.tables, ["C1"]);
+    assert.deepEqual(walkIn("11", "15:30", rules)?.tables, ["11"]);
   });
 
   test("nothing is held after the last seating or on a night without service", () => {
@@ -803,7 +842,6 @@ describe("readRules table settings", () => {
     two_tops: null,
     first_table: null,
     four_tops: null,
-    four_top_start: null,
     communal_tables: null,
     bar_seats: null,
     max_party: null,
@@ -816,7 +854,6 @@ describe("readRules table settings", () => {
     assert.equal(rules.twoTops, 10);
     assert.equal(rules.firstTable, 5);
     assert.equal(rules.fourTops, 0);
-    assert.equal(rules.fourTopStart, 13);
     assert.equal(rules.communalTables, 2);
     assert.equal(rules.barSeats, 0);
     assert.equal(rules.holdMinutes, 90);
@@ -830,12 +867,10 @@ describe("readRules table settings", () => {
     assert.equal(room({ first_table: 12 }).firstTable, 10);
   });
 
-  test("four_top_start defaults to just past the 2-tops and communal tables", () => {
-    assert.equal(readRules({ ...unset, two_tops: 6, communal_tables: 3 }).fourTopStart, 10);
-  });
-
-  test("four_top_start cannot reuse a 2-top's number", () => {
-    assert.equal(room({ four_top_start: 5 }).fourTopStart, 11);
+  test("communal tables are numbered after the last 2-top, centers C1 up", () => {
+    assert.deepEqual(communalIds(readRules({ ...unset, two_tops: 6, communal_tables: 3 })), ["7", "8", "9"]);
+    assert.deepEqual(centerIds(withFourTops()), ["C1", "C2"]);
+    assert.deepEqual(centerIds(room()), []);
   });
 });
 

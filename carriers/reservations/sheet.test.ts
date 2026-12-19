@@ -26,7 +26,6 @@ const rules: Rules = readRules({
   two_tops: 10,
   first_table: 5,
   four_tops: 0,
-  four_top_start: 13,
   communal_tables: 2,
   bar_seats: 4,
   max_party: 8,
