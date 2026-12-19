@@ -54,7 +54,11 @@ label = "Christmas"
 
 [[closed_dates]]
 date = "2026-12-31"
-label = "New Year's Eve: <a href=\"/event/nye-shabu\">ticketed shabu dinner</a>"
+label = """New Year's Eve: <a href="/event/nye-shabu">ticketed shabu dinner</a>"""
+
+[[closed_dates]]
+date = "2027-01-01"
+label = "New Year's Day"
 
 [[reservation_emails]]
 email = "jesse@nice-dream.com"
