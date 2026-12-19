@@ -1,12 +1,12 @@
 order = 2
 title = "Freddy Retrograde's Queer New Year"
 draft = false
-starts = 2027-01-02T19:00:00.0
+starts = 2027-01-02T19:30:00.0
 ends = 2027-01-02T22:00:00.0
 summary = """
 Freddy Retrograde hosts a Queer New Year at Nice Dream, with drag king Hot Dog Frank, DJ Mella Tarantella, the pole dancers of Desert Chrome and a special guest to be announced.
 
-Doors at 7, show from 7 to 10. No cover: reserve your table through Nice Dream."""
+Doors at 7:30. No cover: reserve your table through Nice Dream."""
 image_alt = "Freddy Retrograde's Queer New Year poster: a gold star for a special guest and sepia portraits of Hot Dog Frank, Mella Tarantella and Desert Chrome around a disco ball and Freddy in a studded jacket, over gold Art Deco lettering. Saturday, January 2, 7–10 PM, Nice Dream, no cover."
 theme = "ball-drop"
 max_guests = 20.0
